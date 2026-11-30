@@ -113,11 +113,12 @@ public final class DragonFatherEntity extends FlyingEntity {
             float yaw=(float)(MathHelper.atan2(motion.z,motion.x)*180/Math.PI)-90;
             setYaw(yaw); bodyYaw=yaw; headYaw=yaw;
         }
+        if(primordial&&age%4==0){world.spawnParticles(ParticleTypes.END_ROD,getX()-getVelocity().x*3,getY()+2,getZ()-getVelocity().z*3,phase==2?14:7,2,0.7,2,0.04);}
         if (age % 7 == 0) world.spawnParticles(enraged ? ParticleTypes.DRAGON_BREATH : ParticleTypes.REVERSE_PORTAL,
                 getX(),getY()+1.3,getZ(),enraged?12:5,1.8,0.6,1.8,0.015);
         if (target == null) {dataTracker.set(ATTACK_POSE,0);return;}
         int interval = primordial?(phase==2?32:phase==1?46:65):enraged?48:80;
-        int pose=enraged&&attackClock%120>=108?3:swoop?2:attackClock%interval>=interval-12?1:0;
+        int pose=(primordial&&phase==2&&attackClock%100>=80)||enraged&&attackClock%120>=108?3:swoop?2:attackClock%interval>=interval-12?1:0;
         dataTracker.set(ATTACK_POSE,pose);
         if(swoop&&cycle==100)playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL,3.0f,0.72f);
         if (attackClock % interval == interval-12) {

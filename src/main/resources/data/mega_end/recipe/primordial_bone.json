@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "mega_end:dragon_scale"
+    }
+  },
+  "result": {
+    "id": "mega_end:primordial_bone",
+    "count": 4
+  }
+}

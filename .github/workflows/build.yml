@@ -23,7 +23,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile('build/libs/mega-end-1.1.0.jar') as jar:
+          with zipfile.ZipFile('build/libs/mega-end-1.2.0.jar') as jar:
               required = ['data/mega_end/structure/forgotten_citadel.nbt',
                           'data/mega_end/worldgen/structure/forgotten_citadel.json',
                           'data/mega_end/worldgen/structure_set/forgotten_citadel.json',
@@ -72,11 +72,17 @@ jobs:
                   assert resource in jar.namelist(), resource
               for ore in ['resin_deposit','astral_geode','eclipse_geode','void_geode','chorus_geode','pearl_ore','edge_ore','wind_ore']:
                   assert 'data/mega_end/worldgen/placed_feature/'+ore+'.json' in jar.namelist()
-              print('Verified primordial boss, sky, shield and biome progression')
+              for item in ['primordial_sword','primordial_pickaxe','primordial_axe','primordial_shovel','primordial_hoe','primordial_hammer','primordial_bow','primordial_shield','primordial_eye','primordial_wing','primordial_heart','primordial_echo']:
+                  assert 'assets/mega_end/models/item/'+item+'.json' in jar.namelist(), item
+                  assert 'data/mega_end/recipe/'+item+'.json' in jar.namelist(), item
+              assert 'assets/mega_end/textures/entity/primordial_dragon_awakened.png' in jar.namelist()
+              assert 'assets/mega_end/textures/item/primordial_shield_face.png' in jar.namelist()
+              assert any(n.endswith('/PrimordialGear.class') for n in jar.namelist())
+              print('Verified primordial gear, relics and three boss textures')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mega-end-1.1.0
+          name: mega-end-1.2.0
           path: |
-            build/libs/mega-end-1.1.0.jar
+            build/libs/mega-end-1.2.0.jar
           if-no-files-found: error

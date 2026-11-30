@@ -15,6 +15,7 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
     private static final Identifier TEXTURE=Identifier.of("mega_end","textures/entity/dragon_father.png");
     private static final Identifier RAGE=Identifier.of("mega_end","textures/entity/dragon_father_rage.png");
     private static final Identifier PRIMAL=Identifier.of("mega_end","textures/entity/primordial_dragon.png");
+    private static final Identifier PRIMAL_AWAKENED=Identifier.of("mega_end","textures/entity/primordial_dragon_awakened.png");
     private static final Identifier PRIMAL_RAGE=Identifier.of("mega_end","textures/entity/primordial_dragon_rage.png");
     private static final EntityModelLayer PRIMAL_LAYER=new EntityModelLayer(Identifier.of("mega_end","primordial_dragon"),"main");
     private static final EntityModelLayer LAYER=new EntityModelLayer(Identifier.of("mega_end","dragon_father"),"main");
@@ -27,11 +28,12 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
     public DragonFatherRenderer(EntityRendererFactory.Context context,boolean primordial) {
         super(context,new DragonModel(context.getPart(primordial?PRIMAL_LAYER:LAYER)),primordial?3.0f:2.0f);
     }
-    @Override public Identifier getTexture(DragonFatherEntity entity) { return entity.isPrimordial()?(entity.getHealth()<=entity.getMaxHealth()/3?PRIMAL_RAGE:PRIMAL):entity.getHealth()<=300 ? RAGE : TEXTURE; }
+    @Override public Identifier getTexture(DragonFatherEntity entity) { return entity.isPrimordial()?(entity.getHealth()<=entity.getMaxHealth()/3?PRIMAL_RAGE:entity.getHealth()<=entity.getMaxHealth()*2/3?PRIMAL_AWAKENED:PRIMAL):entity.getHealth()<=300 ? RAGE : TEXTURE; }
     @Override protected void scale(DragonFatherEntity entity,MatrixStack matrices,float tickDelta) { float scale=entity.isPrimordial()?2.25f:1.65f;matrices.scale(scale,scale,scale); }
 
     public static final class DragonModel extends SinglePartEntityModel<DragonFatherEntity> {
         private final ModelPart root, left, right, leftTip, rightTip, neck, head, tail, tailMid, tailTip, jaw, neckBase, tailEnd;
+        private float diveBlend,chargeBlend,pulseBlend;
         public DragonModel(ModelPart root) {
             this.root=root; left=root.getChild("left_wing");right=root.getChild("right_wing");
             leftTip=left.getChild("tip");rightTip=right.getChild("tip");
@@ -100,7 +102,7 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
             ModelPartData tip=mid.addChild("tip",ModelPartBuilder.create()
                 .uv(0,405).cuboid(-3,-2,0,6,5,17)
                 .uv(80,405).cuboid(-3,-5,12,6,4,9),ModelTransform.pivot(0,0,18));
-            tip.addChild("end",ModelPartBuilder.create().uv(320,120).cuboid(-2,-2,0,4,4,12).uv(365,120).cuboid(-3,-5,9,6,4,6),ModelTransform.pivot(0,0,16));
+            ModelPartData end=tip.addChild("end",ModelPartBuilder.create().uv(320,120).cuboid(-2,-2,0,4,4,12).uv(365,120).cuboid(-3,-5,9,6,4,6),ModelTransform.pivot(0,0,16));
             for(int x : new int[]{-7,7}) for(int z : new int[]{-9,11}) {
                 ModelPartData leg=root.addChild("leg_"+x+"_"+z,ModelPartBuilder.create()
                     .uv(130,325).cuboid(-4,-1,-4,8,8,8),ModelTransform.pivot(x,8,z));
@@ -111,10 +113,21 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
                     .uv(280,325).cuboid(2,8,-10,2,2,4),ModelTransform.pivot(0,6,0));
             }
             if(primordial){
+                end.addChild("stinger",ModelPartBuilder.create().uv(410,150).cuboid(-2,-2,0,4,4,15)
+                    .uv(410,180).cuboid(-5,-4,10,10,3,8),ModelTransform.pivot(0,0,11));
+                neck.addChild("gorget",ModelPartBuilder.create().uv(410,200).cuboid(-7,-7,-13,14,4,10),ModelTransform.pivot(0,0,0));
+                root.addChild("chestplate",ModelPartBuilder.create().uv(410,225).cuboid(-9,-7,-4,18,14,5),ModelTransform.pivot(0,3,-13));
+                for(int i=0;i<4;i++){
+                    root.addChild("spine_"+i,ModelPartBuilder.create().uv(410,265).cuboid(-2,-12,-3,4,12,6)
+                        .uv(440,265).cuboid(-3,-7,-4,6,6,8),ModelTransform.pivot(0,-6,-10+i*7));
+                }
                 for(int s:new int[]{-1,1}){
                     head.addChild("crown_"+s,ModelPartBuilder.create().uv(410,0).cuboid(s>0?4:-8,-23,-2,4,13,5)
                         .uv(410,24).cuboid(s>0?8:-11,-16,2,3,9,6),ModelTransform.pivot(0,-1,0));
                     root.addChild("shoulder_"+s,ModelPartBuilder.create().uv(410,48).cuboid(-3,-8,-4,6,9,10),ModelTransform.pivot(s*11,-2,-5));
+                    ModelPartData wing=root.getChild(s==1?"left_wing":"right_wing");
+                    wing.addChild("secondary",ModelPartBuilder.create().uv(410,300).cuboid(s>0?0:-16,0,0,16,1,16).uv(410,340).cuboid(s>0?0:-18,-1,0,18,2,2),ModelTransform.pivot(s*12,0,22));
+                    head.addChild("cheek_"+s,ModelPartBuilder.create().uv(410,365).cuboid(s>0?0:-5,-2,-8,5,4,9),ModelTransform.pivot(s*6,1,-1));
                 }
                 root.addChild("spine_crown",ModelPartBuilder.create().uv(410,80).cuboid(-3,-22,-9,6,14,9)
                     .uv(410,110).cuboid(-2,-18,2,4,10,7),ModelTransform.pivot(0,0,0));
@@ -126,7 +139,10 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
             boolean rage=entity.getHealth()<=entity.getMaxHealth()/2;
             float t=animationProgress*(rage?0.34f:0.23f);
             int pose=entity.getAttackPose();
-            float dive=pose==2?1f:0f, charge=pose==1?1f:0f, pulse=pose==3?1f:0f;
+            diveBlend=MathHelper.lerp(0.18f,diveBlend,pose==2?1f:0f);
+            chargeBlend=MathHelper.lerp(0.18f,chargeBlend,pose==1?1f:0f);
+            pulseBlend=MathHelper.lerp(0.18f,pulseBlend,pose==3?1f:0f);
+            float dive=diveBlend,charge=chargeBlend,pulse=pulseBlend;
             float flap=MathHelper.cos(t)*(0.58f-dive*0.36f)+pulse*0.18f;
             left.roll=flap;right.roll=-flap;
             left.yaw=0.10f+MathHelper.sin(t)*0.12f+dive*0.48f;right.yaw=-left.yaw;
@@ -154,6 +170,21 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
             root.roll=MathHelper.sin(animationProgress*0.07f)*0.06f;
             if(entity.deathTime>0){float fall=Math.min(1,entity.deathTime/20f);root.roll=fall*0.65f;root.pitch=fall*0.45f;left.roll=-fall*0.8f;right.roll=fall*0.8f;jaw.pitch=0.35f;}
             root.pivotY=MathHelper.sin(t)*0.7f;
+            root.roll+=MathHelper.clamp(entity.getVelocity().length()>0.05?MathHelper.sin(t*0.4f)*0.12f:0,-0.2f,0.2f);
+            if(entity.isPrimordial()){
+                float phase=1-entity.getHealth()/entity.getMaxHealth();
+                tailEnd.getChild("stinger").yaw=MathHelper.sin(animationProgress*0.12f-2.8f)*0.40f;
+                tailEnd.getChild("stinger").pitch=MathHelper.cos(t-2.1f)*0.22f;
+                neck.getChild("gorget").pitch=-charge*0.20f+MathHelper.sin(t)*0.05f;
+                root.getChild("chestplate").pitch=charge*0.18f+pulse*0.12f;
+                for(int i=0;i<4;i++)root.getChild("spine_"+i).pitch=MathHelper.sin(t-i*0.5f)*0.10f+phase*0.15f;
+                for(int side:new int[]{-1,1}){
+                    head.getChild("crown_"+side).roll=side*(0.08f+phase*0.16f+pulse*0.22f);
+                    head.getChild("cheek_"+side).yaw=side*charge*0.22f;
+                    root.getChild("shoulder_"+side).roll=side*(MathHelper.cos(t)*0.12f+charge*0.14f);
+                    (side==1?left:right).getChild("secondary").roll=side*(MathHelper.cos(t-0.8f)*0.24f-dive*0.30f);
+                }
+            }
             for(int x:new int[]{-7,7}) for(int z:new int[]{-9,11}) {
                 ModelPart leg=root.getChild("leg_"+x+"_"+z);
                 leg.pitch=(z<0?0.30f:-0.35f)+MathHelper.sin(t+(z<0?0:1.5f))*0.10f;

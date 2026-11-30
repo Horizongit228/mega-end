@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    " S ",
+    " S "
+  ],
+  "key": {
+    "I": {
+      "item": "mega_end:primordial_ingot"
+    },
+    "S": {
+      "item": "mega_end:end_stick"
+    }
+  },
+  "result": {
+    "id": "mega_end:primordial_pickaxe",
+    "count": 1
+  }
+}

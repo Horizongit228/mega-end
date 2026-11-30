@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "mega_end:block/gilded_primordial_bone"
+  }
+}

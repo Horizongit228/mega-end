@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "ICI",
+    " R "
+  ],
+  "key": {
+    "R": {
+      "item": "mega_end:wind_crystal"
+    },
+    "I": {
+      "item": "mega_end:primordial_ingot"
+    },
+    "C": {
+      "item": "mega_end:reinforced_core"
+    }
+  },
+  "result": {
+    "id": "mega_end:primordial_wing",
+    "count": 1
+  }
+}

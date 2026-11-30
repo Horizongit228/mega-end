@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "ICI",
+    " R "
+  ],
+  "key": {
+    "R": {
+      "item": "mega_end:eclipse_ember"
+    },
+    "I": {
+      "item": "mega_end:primordial_ingot"
+    },
+    "C": {
+      "item": "mega_end:reinforced_core"
+    }
+  },
+  "result": {
+    "id": "mega_end:primordial_heart",
+    "count": 1
+  }
+}

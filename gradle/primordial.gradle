@@ -21,7 +21,8 @@ ext.generatePrimordial = { File root, java.util.zip.ZipFile vanilla ->
     save('item/dragonsteel_sword',swordOut)
     // The Primordial retains the articulated dragon skeleton but adds ivory/gold
     // armor, dark purple membranes, crown spikes and a separate rage palette.
-    [false,true].each { rage ->
+    [0,1,2].each { phase ->
+        boolean rage=phase==2
         def source=javax.imageio.ImageIO.read(new File(root,'assets/mega_end/textures/entity/dragon_father'+(rage?'_rage':'')+'.png'))
         def out=new java.awt.image.BufferedImage(512,512,java.awt.image.BufferedImage.TYPE_INT_ARGB)
         for(int y=0;y<512;y++)for(int x=0;x<512;x++){
@@ -44,7 +45,22 @@ ext.generatePrimordial = { File root, java.util.zip.ZipFile vanilla ->
             if(y%5==0)v-=18
             out.setRGB(x,y,rgba(255,207+v,164+v,83+v))
         }
-        save(rage?'entity/primordial_dragon_rage':'entity/primordial_dragon',out)
+        // Additional golden ribs, rune engravings and crystal highlights in all three phases.
+        for(int y=150;y<405;y++)for(int x=410;x<490;x++){
+            int v=((x*13+y*7+x*y*3)%11)-5
+            boolean membrane=y>=300&&y<340
+            boolean rune=(x%13==3&&y%11>=3&&y%11<=7)||(y%11==5&&x%13>=3&&x%13<=7)
+            int color=membrane?rgba(255,60+v,38+v,98+v):rgba(255,205+v,167+v,101+v)
+            if(rune)color=phase==2?rgba(255,255,86,45):phase==1?rgba(255,183,120,255):rgba(255,245,219,140)
+            out.setRGB(x,y,color)
+        }
+        // Accents over the older UV islands: keep the original silhouette and details.
+        for(int y=0;y<512;y++)for(int x=0;x<410;x++){
+            if((x%37==11&&y%19>=6&&y%19<=9)||(y%19==8&&x%37>=11&&x%37<=15)){
+                if(phase>0)out.setRGB(x,y,phase==2?rgba(255,249,88,52):rgba(255,197,135,249))
+            }
+        }
+        save(phase==2?'entity/primordial_dragon_rage':phase==1?'entity/primordial_dragon_awakened':'entity/primordial_dragon',out)
     }
     def resources=[
        ['forest_resin','resin_deposit',[144,76,184]],['astral_dust','astral_geode',[72,191,225]],

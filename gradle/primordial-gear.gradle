@@ -1,0 +1,75 @@
+// Unified vanilla-style sprites for the final progression tier.
+ext.generatePrimordialGear = { File root, java.util.zip.ZipFile vanilla ->
+    def load={ String path -> vanilla.getInputStream(vanilla.getEntry('assets/minecraft/textures/'+path+'.png')).withCloseable{javax.imageio.ImageIO.read(it)} }
+    def save={ String name, image ->
+        def output=new File(root,'assets/mega_end/textures/'+name+'.png')
+        output.parentFile.mkdirs()
+        javax.imageio.ImageIO.write(image,'png',output)
+    }
+    def clamp={ int v -> Math.max(0,Math.min(255,v)) }
+    def rgba={ int a,int r,int g,int b -> (a<<24)|(clamp(r)<<16)|(clamp(g)<<8)|clamp(b) }
+    def tint={ source ->
+        def out=new java.awt.image.BufferedImage(source.width,source.height,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<source.height;y++)for(int x=0;x<source.width;x++){
+            int p=source.getRGB(x,y),alpha=(p>>>24)&255,r=(p>>>16)&255,g=(p>>>8)&255,b=p&255
+            if(alpha==0)continue
+            int v=((r*3+g*6+b)/10) as int
+            boolean handle=r>g+15&&g>b+9
+            int color=handle?rgba(alpha,94+v.intdiv(3),53+v.intdiv(4),119+v.intdiv(3)):rgba(alpha,122+v,99+v,68+v)
+            if(!handle&&v<54)color=rgba(alpha,66+v,35+v,100+v)
+            out.setRGB(x,y,color)
+        }
+        out
+    }
+    ['sword','pickaxe','axe','shovel','hoe'].each { name -> save('item/primordial_'+name,tint(load('item/netherite_'+name))) }
+    ['bow','bow_pulling_0','bow_pulling_1','bow_pulling_2'].each { name -> save('item/primordial_'+name,tint(load('item/'+name))) }
+    def hammer=tint(load('item/netherite_axe'))
+    for(int y=1;y<=6;y++)for(int x=8;x<=14;x++){
+        if(x==14||y==1||y==6||x==8)hammer.setRGB(x,y,rgba(255,87,54,104))
+        else hammer.setRGB(x,y,rgba(255,205+((x+y)%3)*12,163+((x+y)%3)*9,100+((x+y)%3)*9))
+    }
+    save('item/primordial_hammer',hammer)
+    ['face','back','edge'].each { name ->
+        def source=javax.imageio.ImageIO.read(new File(root,'assets/mega_end/textures/item/end_shield_'+name+'.png'))
+        def out=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+            int dx=Math.abs(2*x-15),dy=Math.abs(2*y-15),v=((x*17+y*23)%9)-4
+            int border=Math.min(Math.min(x,15-x),Math.min(y,15-y))
+            int color=name=='edge'||border<=2?rgba(255,190+v,149+v,83+v):rgba(255,58+v,35+v,88+v)
+            if(name=='face'&&dx+dy<15)color=dx+dy<7?rgba(255,246+v,224+v,164+v):rgba(255,155+v,101+v,200+v)
+            out.setRGB(x,y,color)
+        }
+        save('item/primordial_shield_'+name,out)
+    }
+    ['primordial_shard','primordial_ingot','reinforced_core','primordial_plate','primordial_eye','primordial_wing','primordial_heart','primordial_echo'].eachWithIndex{ name,k ->
+        def img=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+            int dx=Math.abs(2*x-15),dy=Math.abs(2*y-15),v=((x*17+y*11)%9)-4
+            boolean inside=k==1||k==3?y>=5&&y<=11&&x>=2+(y==5?2:0)&&x<=13-(y==11?2:0):k==5?(x+y>=10&&x+y<=20&&x>=2&&y<=13):k==6?(y>=3&&y<=6&&((x>=2&&x<=6)||(x>=9&&x<=13)))||(y>=6&&y<=13&&dx<=2*(14-y)):dx+dy<=22&&Math.max(dx,dy)<=13
+            if(!inside)continue
+            boolean edge=dx+dy>=18
+            int color=edge?rgba(255,67,40,77):rgba(255,216+v,171+v,102+v)
+            if(k==2||k>=4){
+                if(dx+dy<11)color=rgba(255,135+v,77+v,206+v)
+                if(dx+dy<5)color=rgba(255,245,219,255)
+            }
+            if(k==6)color=edge?rgba(255,85,32,63):rgba(255,208+v,70+v,105+v)
+            img.setRGB(x,y,color)
+        }
+        save('item/'+name,img)
+    }
+    ['primordial_bone','cracked_primordial_bone','gilded_primordial_bone','primordial_altar','primordial_trophy'].eachWithIndex{ name,k ->
+        def img=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+            int v=((x*17+y*23+x*y)%11)-5,edge=Math.min(Math.min(x,15-x),Math.min(y,15-y)),dx=Math.abs(2*x-15),dy=Math.abs(2*y-15)
+            int color=rgba(255,219+v,206+v,177+v)
+            if(x%8==0||x%8==7)color=rgba(255,164+v,147+v,119+v)
+            if(k==1&&((x==5+y.intdiv(3)&&y<11)||(x==11-y.intdiv(4)&&y>6)))color=rgba(255,95,76,96)
+            if(k==2&&(edge<2||y%8==0))color=rgba(255,195+v,143+v,65+v)
+            if(k==3)color=edge<=1?rgba(255,193+v,149+v,76+v):dx+dy<9?rgba(255,230,187,255):rgba(255,76+v,44+v,109+v)
+            if(k==4&&y>=4&&y<=6&&((x>=3&&x<=5)||(x>=10&&x<=12)))color=rgba(255,230,172,255)
+            img.setRGB(x,y,color)
+        }
+        save('block/'+name,img)
+    }
+}

@@ -8,7 +8,7 @@ public final class MegaEndTab {
     private static String category(Item item,String name){
         if(item instanceof SpawnEggItem)return "mobs";
         if(item instanceof ToolItem||item instanceof ArmorItem||item instanceof ShieldItem||item instanceof BowItem)return "combat";
-        if(name.endsWith("_relic")||name.endsWith("_charm")||name.endsWith("_sigil")||name.equals("end_key")||name.equals("primordial_core"))return "magic";
+        if(name.endsWith("_relic")||name.endsWith("_charm")||name.endsWith("_sigil")||name.equals("end_key")||name.equals("primordial_core")||name.equals("primordial_eye")||name.equals("primordial_wing")||name.equals("primordial_heart")||name.equals("primordial_echo"))return "magic";
         if(item instanceof BlockItem){
             if(name.endsWith("_ore")||name.endsWith("_geode")||name.equals("resin_deposit")||name.endsWith("_log")||name.equals("end_leaves")||name.equals("end_sapling")||name.equals("azure_crystal")||name.equals("crimson_crystal")||name.equals("void_basalt")||name.equals("astral_stone")||name.equals("eclipse_stone"))return "nature";
             return "building";

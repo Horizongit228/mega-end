@@ -66,6 +66,11 @@
     "mega_end:chorus_geode",
     "mega_end:pearl_ore",
     "mega_end:edge_ore",
-    "mega_end:wind_ore"
+    "mega_end:wind_ore",
+    "mega_end:primordial_bone",
+    "mega_end:cracked_primordial_bone",
+    "mega_end:gilded_primordial_bone",
+    "mega_end:primordial_altar",
+    "mega_end:primordial_trophy"
   ]
 }

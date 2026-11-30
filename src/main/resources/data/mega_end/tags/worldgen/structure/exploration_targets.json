@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "mega_end:forgotten_citadel",
+    "mega_end:astral_observatory",
+    "mega_end:eclipse_sanctum",
+    "mega_end:lost_archive",
+    "mega_end:dragon_arena",
+    "mega_end:void_outpost",
+    "mega_end:dragon_shrine"
+  ]
+}

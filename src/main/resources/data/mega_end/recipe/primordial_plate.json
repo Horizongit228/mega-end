@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "II"
+  ],
+  "key": {
+    "I": {
+      "item": "mega_end:primordial_ingot"
+    }
+  },
+  "result": {
+    "id": "mega_end:primordial_plate",
+    "count": 2
+  }
+}
