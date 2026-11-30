@@ -23,7 +23,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile('build/libs/mega-end-1.0.0.jar') as jar:
+          with zipfile.ZipFile('build/libs/mega-end-1.1.0.jar') as jar:
               required = ['data/mega_end/structure/forgotten_citadel.nbt',
                           'data/mega_end/worldgen/structure/forgotten_citadel.json',
                           'data/mega_end/worldgen/structure_set/forgotten_citadel.json',
@@ -62,11 +62,21 @@ jobs:
               assert any(n.endswith('/DragonAltarBlock$AltarEntity.class') for n in jar.namelist())
               assert 'data/mega_end/worldgen/biome/void_dunes.json' in jar.namelist()
               assert 'assets/mega_end/textures/item/dragonsteel_pickaxe.png' in jar.namelist()
-              print('Verified arena, new structures, wildlife and expansion assets')
+              for resource in ['assets/minecraft/textures/environment/end_sky.png',
+                               'assets/mega_end/textures/entity/primordial_dragon.png',
+                               'assets/mega_end/textures/entity/primordial_dragon_rage.png',
+                               'assets/mega_end/models/item/end_shield.json',
+                               'assets/mega_end/models/item/end_shield_blocking.json',
+                               'data/mega_end/recipe/primordial_sigil.json',
+                               'data/mega_end/loot_table/entities/primordial_dragon.json']:
+                  assert resource in jar.namelist(), resource
+              for ore in ['resin_deposit','astral_geode','eclipse_geode','void_geode','chorus_geode','pearl_ore','edge_ore','wind_ore']:
+                  assert 'data/mega_end/worldgen/placed_feature/'+ore+'.json' in jar.namelist()
+              print('Verified primordial boss, sky, shield and biome progression')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mega-end-1.0.0
+          name: mega-end-1.1.0
           path: |
-            build/libs/mega-end-1.0.0.jar
+            build/libs/mega-end-1.1.0.jar
           if-no-files-found: error

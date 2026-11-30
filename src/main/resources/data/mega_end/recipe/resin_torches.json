@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mega_end:forest_resin"
+    },
+    {
+      "item": "mega_end:end_stick"
+    }
+  ],
+  "result": {
+    "id": "minecraft:torch",
+    "count": 8
+  }
+}

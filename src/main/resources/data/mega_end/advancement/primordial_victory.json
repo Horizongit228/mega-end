@@ -1,0 +1,28 @@
+{
+  "parent": "mega_end:dragon_hunter",
+  "display": {
+    "icon": {
+      "id": "mega_end:primordial_core"
+    },
+    "title": {
+      "translate": "advancement.mega_end.primordial_victory"
+    },
+    "description": {
+      "text": ""
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "mega_end:primordial_dragon"
+        }
+      }
+    }
+  }
+}

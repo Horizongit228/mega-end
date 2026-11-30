@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FAE",
+    "VHC",
+    "DWI"
+  ],
+  "key": {
+    "F": {
+      "item": "mega_end:forest_resin"
+    },
+    "A": {
+      "item": "mega_end:astral_dust"
+    },
+    "E": {
+      "item": "mega_end:eclipse_ember"
+    },
+    "V": {
+      "item": "mega_end:void_essence"
+    },
+    "H": {
+      "item": "mega_end:ancient_dragon_heart"
+    },
+    "C": {
+      "item": "mega_end:chorus_gem"
+    },
+    "D": {
+      "item": "mega_end:deep_pearl"
+    },
+    "W": {
+      "item": "mega_end:wind_crystal"
+    },
+    "I": {
+      "item": "mega_end:edge_shard"
+    }
+  },
+  "result": {
+    "id": "mega_end:primordial_sigil",
+    "count": 1
+  }
+}

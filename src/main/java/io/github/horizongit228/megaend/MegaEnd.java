@@ -61,6 +61,7 @@ public final class MegaEnd implements ModInitializer {
         DragonBoss.register();
         SecretContent.register();
         DragonExpansion.register();
+        BiomeProgression.register();
         MegaEndTab.register();
         TheEndBiomes.addHighlandsBiome(END_FOREST, 3.0);
         BiomeModifications.addFeature(

@@ -58,6 +58,14 @@
     "mega_end:void_bricks_wall",
     "mega_end:dragonstone_bricks_stairs",
     "mega_end:dragonstone_bricks_slab",
-    "mega_end:dragonstone_bricks_wall"
+    "mega_end:dragonstone_bricks_wall",
+    "mega_end:resin_deposit",
+    "mega_end:astral_geode",
+    "mega_end:eclipse_geode",
+    "mega_end:void_geode",
+    "mega_end:chorus_geode",
+    "mega_end:pearl_ore",
+    "mega_end:edge_ore",
+    "mega_end:wind_ore"
   ]
 }

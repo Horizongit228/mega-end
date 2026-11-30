@@ -14,16 +14,21 @@ import net.minecraft.util.math.MathHelper;
 public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEntity, DragonFatherRenderer.DragonModel> {
     private static final Identifier TEXTURE=Identifier.of("mega_end","textures/entity/dragon_father.png");
     private static final Identifier RAGE=Identifier.of("mega_end","textures/entity/dragon_father_rage.png");
+    private static final Identifier PRIMAL=Identifier.of("mega_end","textures/entity/primordial_dragon.png");
+    private static final Identifier PRIMAL_RAGE=Identifier.of("mega_end","textures/entity/primordial_dragon_rage.png");
+    private static final EntityModelLayer PRIMAL_LAYER=new EntityModelLayer(Identifier.of("mega_end","primordial_dragon"),"main");
     private static final EntityModelLayer LAYER=new EntityModelLayer(Identifier.of("mega_end","dragon_father"),"main");
     public static void register() {
-        EntityModelLayerRegistry.registerModelLayer(LAYER,DragonModel::data);
-        EntityRendererRegistry.register(DragonBoss.FATHER,DragonFatherRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(LAYER,()->DragonModel.data(false));
+        EntityModelLayerRegistry.registerModelLayer(PRIMAL_LAYER,()->DragonModel.data(true));
+        EntityRendererRegistry.register(DragonBoss.FATHER,c->new DragonFatherRenderer(c,false));
+        EntityRendererRegistry.register(DragonBoss.PRIMORDIAL,c->new DragonFatherRenderer(c,true));
     }
-    public DragonFatherRenderer(EntityRendererFactory.Context context) {
-        super(context,new DragonModel(context.getPart(LAYER)),2.0f);
+    public DragonFatherRenderer(EntityRendererFactory.Context context,boolean primordial) {
+        super(context,new DragonModel(context.getPart(primordial?PRIMAL_LAYER:LAYER)),primordial?3.0f:2.0f);
     }
-    @Override public Identifier getTexture(DragonFatherEntity entity) { return entity.getHealth()<=300 ? RAGE : TEXTURE; }
-    @Override protected void scale(DragonFatherEntity entity,MatrixStack matrices,float tickDelta) { matrices.scale(1.65f,1.65f,1.65f); }
+    @Override public Identifier getTexture(DragonFatherEntity entity) { return entity.isPrimordial()?(entity.getHealth()<=entity.getMaxHealth()/3?PRIMAL_RAGE:PRIMAL):entity.getHealth()<=300 ? RAGE : TEXTURE; }
+    @Override protected void scale(DragonFatherEntity entity,MatrixStack matrices,float tickDelta) { float scale=entity.isPrimordial()?2.25f:1.65f;matrices.scale(scale,scale,scale); }
 
     public static final class DragonModel extends SinglePartEntityModel<DragonFatherEntity> {
         private final ModelPart root, left, right, leftTip, rightTip, neck, head, tail, tailMid, tailTip, jaw, neckBase, tailEnd;
@@ -33,7 +38,7 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
             neckBase=root.getChild("neck_base");neck=neckBase.getChild("neck");head=neck.getChild("head");jaw=head.getChild("jaw");
             tail=root.getChild("tail");tailMid=tail.getChild("mid");tailTip=tailMid.getChild("tip");tailEnd=tailTip.getChild("end");
         }
-        public static TexturedModelData data() {
+        public static TexturedModelData data(boolean primordial) {
             ModelData data=new ModelData();ModelPartData root=data.getRoot();
             root.addChild("body",ModelPartBuilder.create()
                 .uv(0,0).cuboid(-10,-8,-14,20,16,30)
@@ -105,11 +110,20 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
                     .uv(280,325).cuboid(-1,8,-10,2,2,4)
                     .uv(280,325).cuboid(2,8,-10,2,2,4),ModelTransform.pivot(0,6,0));
             }
+            if(primordial){
+                for(int s:new int[]{-1,1}){
+                    head.addChild("crown_"+s,ModelPartBuilder.create().uv(410,0).cuboid(s>0?4:-8,-23,-2,4,13,5)
+                        .uv(410,24).cuboid(s>0?8:-11,-16,2,3,9,6),ModelTransform.pivot(0,-1,0));
+                    root.addChild("shoulder_"+s,ModelPartBuilder.create().uv(410,48).cuboid(-3,-8,-4,6,9,10),ModelTransform.pivot(s*11,-2,-5));
+                }
+                root.addChild("spine_crown",ModelPartBuilder.create().uv(410,80).cuboid(-3,-22,-9,6,14,9)
+                    .uv(410,110).cuboid(-2,-18,2,4,10,7),ModelTransform.pivot(0,0,0));
+            }
             return TexturedModelData.of(data,512,512);
         }
         @Override public ModelPart getPart(){return root;}
         @Override public void setAngles(DragonFatherEntity entity,float limbAngle,float limbDistance,float animationProgress,float headYaw,float headPitch) {
-            boolean rage=entity.getHealth()<300;
+            boolean rage=entity.getHealth()<=entity.getMaxHealth()/2;
             float t=animationProgress*(rage?0.34f:0.23f);
             int pose=entity.getAttackPose();
             float dive=pose==2?1f:0f, charge=pose==1?1f:0f, pulse=pose==3?1f:0f;

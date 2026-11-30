@@ -1,0 +1,123 @@
+// Version 1.1: original pixel art, sky texture, and biome materials.
+ext.generatePrimordial = { File root, java.util.zip.ZipFile vanilla ->
+    def clamp={ int v -> Math.max(0,Math.min(255,v)) }
+    def rgba={ int a,int r,int g,int b -> (a<<24)|(clamp(r)<<16)|(clamp(g)<<8)|clamp(b) }
+    def save={ String name, image ->
+        def output=new File(root,'assets/mega_end/textures/'+name+'.png')
+        output.parentFile.mkdirs()
+        javax.imageio.ImageIO.write(image,'png',output)
+    }
+    def load={ String path -> vanilla.getInputStream(vanilla.getEntry('assets/minecraft/textures/'+path+'.png')).withCloseable{javax.imageio.ImageIO.read(it)} }
+    // Preserve vanilla sword geometry, transparent silhouette and brown handle.
+    def sword=load('item/netherite_sword')
+    def swordOut=new java.awt.image.BufferedImage(sword.width,sword.height,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+    for(int y=0;y<sword.height;y++)for(int x=0;x<sword.width;x++){
+        int p=sword.getRGB(x,y),alpha=(p>>>24)&255,red=(p>>>16)&255,green=(p>>>8)&255,blue=p&255
+        if(alpha==0)continue
+        int v=((red*3+green*6+blue)/10) as int
+        boolean handle=red-green>15&&green-blue>9
+        swordOut.setRGB(x,y,handle?rgba(alpha,94+v.intdiv(3),54+v.intdiv(4),119+v.intdiv(2)):rgba(alpha,112+v,48+v.intdiv(2),150+v))
+    }
+    save('item/dragonsteel_sword',swordOut)
+    // The Primordial retains the articulated dragon skeleton but adds ivory/gold
+    // armor, dark purple membranes, crown spikes and a separate rage palette.
+    [false,true].each { rage ->
+        def source=javax.imageio.ImageIO.read(new File(root,'assets/mega_end/textures/entity/dragon_father'+(rage?'_rage':'')+'.png'))
+        def out=new java.awt.image.BufferedImage(512,512,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<512;y++)for(int x=0;x<512;x++){
+            int p=source.getRGB(x,y),r=(p>>>16)&255,g=(p>>>8)&255,b=p&255
+            int v=((r*3+g*6+b)/10) as int
+            boolean membrane=((x>=80&&x<214&&y>=230&&y<257)||(x>=62&&x<196&&y>=280&&y<299)||(x>=320&&x<365&&y>=90&&y<100))
+            boolean crown=x>=410&&x<466&&y<140
+            boolean eye=x>=250&&x<260&&y>=150&&y<156
+            boolean horn=r>g+15&&g>b+15
+            int color
+            if(eye)color=rage?rgba(255,255,90,50):rgba(255,255,246,151)
+            else if(crown||horn)color=rgba(255,145+v.intdiv(2),96+v.intdiv(2),39+v.intdiv(3))
+            else if(membrane)color=rage?rgba(255,128+v.intdiv(2),27+v.intdiv(4),54+v.intdiv(2)):rgba(255,48+v.intdiv(2),37+v.intdiv(3),81+v.intdiv(2))
+            else color=rage?rgba(255,109+v,68+v.intdiv(2),55+v.intdiv(2)):rgba(255,133+v,126+v,118+v)
+            out.setRGB(x,y,color)
+        }
+        // Crown UV islands need an actual patterned surface, not unused base pixels.
+        for(int y=0;y<140;y++)for(int x=410;x<466;x++){
+            int v=((x*13+y*7+x*y*3)%11)-5
+            if(y%5==0)v-=18
+            out.setRGB(x,y,rgba(255,207+v,164+v,83+v))
+        }
+        save(rage?'entity/primordial_dragon_rage':'entity/primordial_dragon',out)
+    }
+    def resources=[
+       ['forest_resin','resin_deposit',[144,76,184]],['astral_dust','astral_geode',[72,191,225]],
+       ['eclipse_ember','eclipse_geode',[228,76,119]],['void_essence','void_geode',[118,103,236]],
+       ['chorus_gem','chorus_geode',[209,158,236]],['deep_pearl','pearl_ore',[96,200,170]],
+       ['edge_shard','edge_ore',[238,185,88]],['wind_crystal','wind_ore',[178,230,242]]
+    ]
+    def stone=load('block/end_stone')
+    resources.eachWithIndex{ entry,k ->
+        String id=entry[0],ore=entry[1]
+        int red=entry[2][0],green=entry[2][1],blue=entry[2][2]
+        def tile=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        def item=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+            int grain=((x*17+y*23+k*11)%9)-4
+            int dx=Math.abs(2*x-15),dy=Math.abs(2*y-15)
+            boolean shape=k==5?dx*dx+dy*dy<125:k==0?dx+dy<=20&&dy<12:dx+dy<=20&&dx<=10
+            if(shape){
+                boolean edge=dx+dy>=17||(k==5&&dx*dx+dy*dy>95)
+                int v=grain+(dx<3&&dy<8?38:0)
+                item.setRGB(x,y,edge?rgba(255,42,28,58):rgba(255,red+v,green+v,blue+v))
+            }
+            int pixel=stone.getRGB(x,y)
+            for(def center : [[4,4],[11,7],[6,12]]){
+                int dist=Math.abs(x-center[0])+Math.abs(y-center[1])
+                if(dist<=2)pixel=dist==2?rgba(255,red-45,green-45,blue-45):rgba(255,red+(dist==0?35:0),green+(dist==0?35:0),blue+(dist==0?35:0))
+            }
+            tile.setRGB(x,y,pixel)
+        }
+        save('item/'+id,item);save('block/'+ore,tile)
+    }
+    ['primordial_sigil','primordial_core'].eachWithIndex{ name,k ->
+        def img=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+            int dx=Math.abs(2*x-15),dy=Math.abs(2*y-15),v=((x*17+y*11)%9)-4
+            if(dx+dy>22||Math.max(dx,dy)>13)continue
+            int color=dx+dy>=18?rgba(255,61,37,48):dx+dy>=12?rgba(255,207+v,158+v,76+v):k==0?rgba(255,155+v,95+v,202+v):rgba(255,252+v,224+v,138+v)
+            img.setRGB(x,y,color)
+        }
+        save('item/'+name,img)
+    }
+    ['face','back','edge'].each{ name ->
+        def img=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+            int grain=((x*17+y*29)%9)-4,dx=Math.abs(2*x-15),dy=Math.abs(2*y-15)
+            int edge=Math.min(Math.min(x,15-x),Math.min(y,15-y))
+            int color=rgba(255,82+grain,49+grain,112+grain)
+            if(name=='edge'||edge<=1)color=rgba(255,143+grain,109+grain,172+grain)
+            else if(name=='back')color=rgba(255,67+grain,43+grain,91+grain)
+            else if(dx+dy<11)color=rgba(255,190+grain,119+grain,229+grain)
+            else if(dx+dy<15)color=rgba(255,120+grain,71+grain,161+grain)
+            if(name=='face'&&dx+dy<5)color=rgba(255,235,195,255)
+            img.setRGB(x,y,color)
+        }
+        save('item/end_shield_'+name,img)
+    }
+    // Seamlessly tileable violet nebula. Vanilla uses the End-only cubemap
+    // texture with a dark vertex tint, so the source art is intentionally bright.
+    int n=256
+    def sky=new java.awt.image.BufferedImage(n,n,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+    def rand=new java.util.Random(801138L)
+    for(int y=0;y<n;y++)for(int x=0;x<n;x++){
+        double u=2*Math.PI*x/n,v=2*Math.PI*y/n
+        double cloud=(Math.sin(u+2*v+Math.sin(v)*1.7)+Math.cos(2*u-v+Math.cos(u+v))+2)/4
+        double filament=Math.pow(Math.max(0,Math.sin(v+Math.sin(u)*1.7)),6)
+        int r=(int)(30+105*cloud+70*filament),g=(int)(18+39*cloud+15*filament),b=(int)(49+140*cloud+48*filament)
+        sky.setRGB(x,y,rgba(255,r,g,b))
+    }
+    for(int i=0;i<240;i++){
+        int x=rand.nextInt(n),y=rand.nextInt(n),v=140+rand.nextInt(116)
+        sky.setRGB(x,y,rgba(255,v,v,255))
+        if(i%17==0){sky.setRGB((x+1)%n,y,rgba(255,145,128,220));sky.setRGB(x,(y+1)%n,rgba(255,145,128,220))}
+    }
+    def skyFile=new File(root,'assets/minecraft/textures/environment/end_sky.png')
+    skyFile.parentFile.mkdirs();javax.imageio.ImageIO.write(sky,'png',skyFile)
+}
