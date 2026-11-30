@@ -1,0 +1,74 @@
+// Final visual pass: separate transparent emissive UV maps and original 32px sword art.
+ext.generateFirstBlade = { File root ->
+    def image={ int w,int h -> new java.awt.image.BufferedImage(w,h,java.awt.image.BufferedImage.TYPE_INT_ARGB) }
+    def clamp={ int v -> Math.max(0,Math.min(255,v)) }
+    def rgb={ int r,int g,int b -> (0xff000000 as int)|(clamp(r)<<16)|(clamp(g)<<8)|clamp(b) }
+    def save={ String name, img ->
+        def output=new File(root,'assets/mega_end/textures/'+name+'.png')
+        output.parentFile.mkdirs()
+        javax.imageio.ImageIO.write(img,'png',output)
+    }
+    def blade=image(32,32)
+    def g=blade.createGraphics()
+    try{
+        def poly={ int r,int gg,int b,List points ->
+            g.setColor(new java.awt.Color(r,gg,b))
+            g.fillPolygon(points.collect{it[0] as int} as int[],points.collect{it[1] as int} as int[],points.size())
+        }
+        // Diagonal blade, pointed double edge and wing-shaped guard.
+        poly(38,23,54,[[3,28],[2,25],[8,19],[4,15],[9,14],[13,17],[24,3],[30,1],[30,8],[16,23],[19,27],[14,28],[11,24],[6,30]])
+        poly(100,58,136,[[4,26],[10,20],[13,23],[6,28]])
+        poly(226,181,99,[[6,16],[9,16],[13,19],[16,24],[16,26],[13,25],[10,21]])
+        poly(118,77,66,[[12,19],[25,4],[28,3],[27,8],[14,22]])
+        poly(255,235,176,[[12,19],[25,4],[28,3],[15,19]])
+        poly(220,177,93,[[15,19],[28,3],[27,8],[14,22]])
+        poly(135,61,193,[[15,18],[24,8],[25,6],[24,10],[16,20]])
+        poly(246,199,255,[[17,16],[24,9],[23,11],[17,18]])
+        poly(255,224,145,[[3,26],[5,26],[7,28],[5,30],[3,29]])
+        poly(196,128,245,[[10,18],[13,17],[15,20],[13,23],[10,21]])
+        poly(252,236,255,[[11,19],[13,19],[13,21],[11,21]])
+    }finally{g.dispose()}
+    save('item/primordial_blade',blade)
+    ['','_awakened','_rage'].eachWithIndex{ suffix,phase ->
+        def file=new File(root,'assets/mega_end/textures/entity/primordial_dragon'+suffix+'.png')
+        def img=javax.imageio.ImageIO.read(file)
+        def glow=image(512,512)
+        def energy=phase==2?[255,90,44]:phase==1?[200,110,255]:[255,226,145]
+        // Gold armor, dark membrane panels and obsidian borders on the
+        // new crown, mantles, wing blades and tail blade UV islands.
+        def regions=[
+            [320,448,16,16,'gem'],[345,448,8,5,'gem'],[320,475,48,20,'plate'],
+            [370,475,28,15,'gold'],[410,448,18,15,'gold'],[410,475,40,7,'gold'],
+            [450,475,52,13,'wing'],[385,448,22,12,'bone'],[385,462,8,7,'bone'],
+            [410,420,50,15,'plate'],[465,420,28,18,'gold']
+        ]
+        regions.each{ region ->
+            int x0=region[0],y0=region[1],w=region[2],h=region[3]
+            String kind=region[4]
+            for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+                int edge=Math.min(Math.min(x,w-1-x),Math.min(y,h-1-y)),v=((x*17+y*11+x*y)%9)-4
+                int color=kind=='wing'?rgb(33+v,21+v,68+v):kind=='bone'?rgb(235+v,218+v,186+v):kind=='gem'?rgb(energy[0],energy[1],energy[2]):kind=='gold'?rgb(204+v,155+v,71+v):rgb(226+v,209+v,175+v)
+                if(edge==0&&kind!='gem')color=rgb(76+v,48+v,73+v)
+                boolean rune=(kind=='gem')||(kind=='plate'&&x%13>=4&&x%13<=6&&y>2&&y<h-2)||(kind=='wing'&&(x+y*2)%19==0)
+                if(rune){color=rgb(energy[0],energy[1],energy[2]);glow.setRGB(x+x0,y+y0,color)}
+                img.setRGB(x+x0,y+y0,color)
+            }
+        }
+        // Only the intended UV islands emit light, leaving the bone armor dark.
+        def fillGlow={ int x0,int y0,int w,int h,boolean solid ->
+            for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+                if(solid||x%9==4||y%7==3&&x%9>=2&&x%9<=6){
+                    int color=rgb(energy[0],energy[1],energy[2])
+                    glow.setRGB(x0+x,y0+y,color);img.setRGB(x0+x,y0+y,color)
+                }
+            }
+        }
+        fillGlow(250,150,8,3,true) // eyes
+        fillGlow(230,448,28,14,true) // heart core
+        fillGlow(185,448,32,16,false) // segmented halo
+        fillGlow(410,225,46,19,false) // breastplate runes
+        if(phase>0){fillGlow(320,0,52,25,false);fillGlow(0,110,58,28,false);fillGlow(0,325,64,30,false)}
+        javax.imageio.ImageIO.write(img,'png',file)
+        save('entity/primordial_glow'+suffix,glow)
+    }
+}

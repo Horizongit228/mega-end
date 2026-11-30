@@ -182,5 +182,8 @@
   "block.mega_end.primordial_altar": "Primordial Altar",
   "block.mega_end.primordial_trophy": "Primordial Trophy",
   "message.mega_end.eye_none": "No structure found nearby.",
-  "message.mega_end.eye_found": "Ancient structure: X %s, Z %s"
+  "message.mega_end.eye_found": "Ancient structure: X %s, Z %s",
+  "item.mega_end.primordial_blade": "Blade of the First",
+  "advancement.mega_end.blade_of_the_first": "The First and the Last",
+  "advancement.mega_end.blade_of_the_first.desc": "Forge the blade of the First"
 }

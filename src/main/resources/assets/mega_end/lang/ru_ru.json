@@ -182,5 +182,8 @@
   "block.mega_end.primordial_altar": "Алтарь Перворода",
   "block.mega_end.primordial_trophy": "Трофейная голова Перворода",
   "message.mega_end.eye_none": "Поблизости структура не найдена.",
-  "message.mega_end.eye_found": "Древняя структура: X %s, Z %s"
+  "message.mega_end.eye_found": "Древняя структура: X %s, Z %s",
+  "item.mega_end.primordial_blade": "Клинок Перворода",
+  "advancement.mega_end.blade_of_the_first": "Первый и последний",
+  "advancement.mega_end.blade_of_the_first.desc": "Создай Клинок Перворода"
 }

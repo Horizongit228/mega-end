@@ -35,6 +35,14 @@ public final class PrimordialGear {
         public Ingredient getRepairIngredient(){return Ingredient.ofItems(INGOT);}
     };
     private static Item.Settings tool(float damage,float speed){return settings().attributeModifiers(MiningToolItem.createAttributeModifiers(MATERIAL,damage,speed));}
+    private static final ToolMaterial BLADE_MATERIAL=new ToolMaterial(){
+        public int getDurability(){return 9999;}
+        public float getMiningSpeedMultiplier(){return 18f;}
+        public float getAttackDamage(){return 10f;}
+        public TagKey<Block> getInverseTag(){return BlockTags.INCORRECT_FOR_NETHERITE_TOOL;}
+        public int getEnchantability(){return 30;}
+        public Ingredient getRepairIngredient(){return Ingredient.ofItems(INGOT);}
+    };
     public static void register(){
         item("primordial_shard",new Item(settings()));
         INGOT=item("primordial_ingot",new Item(settings()));
@@ -45,6 +53,20 @@ public final class PrimordialGear {
                 boolean result=super.postHit(stack,target,attacker);
                 sweep(attacker,target,4,8);
                 if(target instanceof DragonFatherEntity&&attacker.getWorld() instanceof ServerWorld world)target.damage(world.getDamageSources().magic(),24);
+                return result;
+            }
+        });
+        // Player base attack damage (1) + material (10) + sword modifier (989) = 1000.
+        item("primordial_blade",new SwordItem(BLADE_MATERIAL,settings()
+                .attributeModifiers(SwordItem.createAttributeModifiers(BLADE_MATERIAL,989,-2.4f))){
+            @Override public boolean postHit(ItemStack stack,LivingEntity target,LivingEntity attacker){
+                boolean result=super.postHit(stack,target,attacker);
+                sweep(attacker,target,6,40);
+                if(attacker.getWorld() instanceof ServerWorld world){
+                    world.spawnParticles(ParticleTypes.END_ROD,target.getX(),target.getY()+0.8,target.getZ(),36,0.8,0.8,0.8,0.15);
+                    world.spawnParticles(ParticleTypes.DRAGON_BREATH,target.getX(),target.getY()+0.8,target.getZ(),24,0.7,0.7,0.7,0.09);
+                    attacker.playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL,0.8f,1.3f);
+                }
                 return result;
             }
         });

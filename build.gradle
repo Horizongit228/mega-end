@@ -1,7 +1,7 @@
 plugins {
     id 'fabric-loom' version '1.7.4'
 }
-version = '1.2.1'
+version = '1.2.2'
 group = 'io.github.horizongit228'
 base { archivesName = 'mega-end' }
 repositories {
@@ -37,6 +37,7 @@ tasks.register('generateTextures') {
     inputs.file('gradle/primordial.gradle')
     inputs.file('gradle/primordial-gear.gradle')
     inputs.file('gradle/visual-overhaul.gradle')
+    inputs.file('gradle/first-blade.gradle')
     outputs.dir(textureDir)
     doLast {
         def root = textureDir.get().asFile
@@ -119,6 +120,7 @@ tasks.register('generateTextures') {
             project.ext.generatePrimordial(root, vanilla)
             project.ext.generatePrimordialGear(root, vanilla)
             project.ext.generateVisualOverhaul(root, vanilla)
+            project.ext.generateFirstBlade(root)
         } finally {
             vanilla.close()
         }
@@ -147,3 +149,5 @@ apply from: 'gradle/primordial.gradle'
 apply from: 'gradle/primordial-gear.gradle'
 
 apply from: 'gradle/visual-overhaul.gradle'
+
+apply from: 'gradle/first-blade.gradle'

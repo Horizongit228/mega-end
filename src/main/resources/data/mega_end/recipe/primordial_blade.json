@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ICI",
+    "CSC",
+    "IPI"
+  ],
+  "key": {
+    "I": {
+      "item": "mega_end:primordial_ingot"
+    },
+    "C": {
+      "item": "mega_end:primordial_core"
+    },
+    "S": {
+      "item": "mega_end:primordial_sword"
+    },
+    "P": {
+      "item": "mega_end:reinforced_core"
+    }
+  },
+  "result": {
+    "id": "mega_end:primordial_blade",
+    "count": 1
+  }
+}

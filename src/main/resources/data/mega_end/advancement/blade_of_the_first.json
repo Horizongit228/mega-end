@@ -1,0 +1,30 @@
+{
+  "parent": "mega_end:primordial_victory",
+  "display": {
+    "icon": {
+      "id": "mega_end:primordial_blade"
+    },
+    "title": {
+      "translate": "advancement.mega_end.blade_of_the_first"
+    },
+    "description": {
+      "translate": "advancement.mega_end.blade_of_the_first.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mega_end:primordial_blade"
+          }
+        ]
+      }
+    }
+  }
+}

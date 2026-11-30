@@ -68,7 +68,14 @@ public final class DragonFatherEntity extends FlyingEntity {
     }
     @Override public void tick() {
         super.tick();
-        if (!(getWorld() instanceof ServerWorld world) || !isAlive()) return;
+        if (!(getWorld() instanceof ServerWorld world)) return;
+        if(!isAlive()){
+            if(isPrimordial()&&deathTime>0&&deathTime%3==0){
+                world.spawnParticles(ParticleTypes.END_ROD,getX(),getY()+2,getZ(),24,2.4,1.8,2.4,0.17);
+                world.spawnParticles(ParticleTypes.DRAGON_BREATH,getX(),getY()+2,getZ(),16,2,1.4,2,0.09);
+            }
+            return;
+        }
         if (arena == null) arena = getBlockPos();
         bossBar.setPercent(getHealth()/getMaxHealth());
         boolean primordial=isPrimordial();
@@ -120,6 +127,14 @@ public final class DragonFatherEntity extends FlyingEntity {
         int interval = primordial?(phase==2?32:phase==1?46:65):enraged?48:80;
         int pose=(primordial&&phase==2&&attackClock%100>=80)||enraged&&attackClock%120>=108?3:swoop?2:attackClock%interval>=interval-12?1:0;
         dataTracker.set(ATTACK_POSE,pose);
+        if(primordial&&pose!=0&&attackClock%4==0){
+            double radiusFx=pose==2?2.3:3.0;
+            for(int i=0;i<6;i++){
+                double a=age*0.12+i*Math.PI/3;
+                world.spawnParticles(phase==2?ParticleTypes.DRAGON_BREATH:ParticleTypes.END_ROD,
+                    getX()+Math.cos(a)*radiusFx,getY()+2+Math.sin(age*0.2+i)*0.7,getZ()+Math.sin(a)*radiusFx,1,0.1,0.1,0.1,0.02);
+            }
+        }
         if(swoop&&cycle==100)playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL,3.0f,0.72f);
         if (attackClock % interval == interval-12) {
             world.spawnParticles(ParticleTypes.DRAGON_BREATH,getX(),getY()+1.6,getZ(),24,1,0.6,1,0.04);

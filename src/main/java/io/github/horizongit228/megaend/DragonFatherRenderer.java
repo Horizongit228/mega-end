@@ -4,6 +4,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.render.entity.feature.FeatureRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
@@ -27,9 +33,24 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
     }
     public DragonFatherRenderer(EntityRendererFactory.Context context,boolean primordial) {
         super(context,new DragonModel(context.getPart(primordial?PRIMAL_LAYER:LAYER)),primordial?3.0f:2.0f);
+        if(primordial)addFeature(new PrimordialGlow(this));
     }
     @Override public Identifier getTexture(DragonFatherEntity entity) { return entity.isPrimordial()?(entity.getHealth()<=entity.getMaxHealth()/3?PRIMAL_RAGE:entity.getHealth()<=entity.getMaxHealth()*2/3?PRIMAL_AWAKENED:PRIMAL):entity.getHealth()<=300 ? RAGE : TEXTURE; }
     @Override protected void scale(DragonFatherEntity entity,MatrixStack matrices,float tickDelta) { float scale=entity.isPrimordial()?2.40f:1.65f;matrices.scale(scale,scale,scale); }
+
+    private static final class PrimordialGlow extends FeatureRenderer<DragonFatherEntity,DragonModel>{
+        private static final RenderLayer[] LAYERS={
+            RenderLayer.getEyes(Identifier.of("mega_end","textures/entity/primordial_glow.png")),
+            RenderLayer.getEyes(Identifier.of("mega_end","textures/entity/primordial_glow_awakened.png")),
+            RenderLayer.getEyes(Identifier.of("mega_end","textures/entity/primordial_glow_rage.png"))};
+        PrimordialGlow(FeatureRendererContext<DragonFatherEntity,DragonModel> context){super(context);}
+        @Override public void render(MatrixStack matrices,VertexConsumerProvider vertices,int light,DragonFatherEntity entity,
+            float limbAngle,float limbDistance,float tickDelta,float animationProgress,float headYaw,float headPitch){
+            if(entity.isInvisible())return;
+            int phase=entity.getHealth()<=entity.getMaxHealth()/3?2:entity.getHealth()<=entity.getMaxHealth()*2/3?1:0;
+            getContextModel().render(matrices,vertices.getBuffer(LAYERS[phase]),LightmapTextureManager.MAX_LIGHT_COORDINATE,OverlayTexture.DEFAULT_UV);
+        }
+    }
 
     public static final class DragonModel extends SinglePartEntityModel<DragonFatherEntity> {
         private final ModelPart root, left, right, leftTip, rightTip, neck, head, tail, tailMid, tailTip, jaw, neckBase, tailEnd;
@@ -148,6 +169,31 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
                     ModelPartData segment=halo.addChild("segment_"+i,ModelPartBuilder.create()
                         .uv(185,448).cuboid(-2,-2,-6,4,4,12),ModelTransform.of((float)(18*Math.cos(angle)),0,(float)(18*Math.sin(angle)),0,(float)-angle,0));
                 }
+                // The second crown surrounds the head rather than the torso.
+                ModelPartData crown=head.addChild("astral_crown",ModelPartBuilder.create(),ModelTransform.pivot(0,-17,-5));
+                for(int i=0;i<6;i++){
+                    double angle=i*Math.PI/3;
+                    crown.addChild("shard_"+i,ModelPartBuilder.create()
+                        .uv(320,448).cuboid(-2,-6,-2,4,12,4)
+                        .uv(345,448).cuboid(-1,-9,-1,2,3,2),ModelTransform.of((float)(13*Math.cos(angle)),0,(float)(13*Math.sin(angle)),0,(float)angle,0));
+                }
+                for(int side:new int[]{-1,1}){
+                    ModelPartData armor=root.addChild("mantle_"+side,ModelPartBuilder.create()
+                        .uv(320,475).cuboid(-5,-4,-7,10,5,14)
+                        .uv(370,475).cuboid(-3,-10,-4,6,7,8),ModelTransform.pivot(side*12,-5,-10));
+                    armor.addChild("tip",ModelPartBuilder.create().uv(410,448).cuboid(-2,-8,-2,4,10,5),ModelTransform.pivot(side*5,-1,2));
+                    ModelPartData wing=root.getChild(side==1?"left_wing":"right_wing").getChild("tip");
+                    wing.addChild("blade",ModelPartBuilder.create()
+                        .uv(410,475).cuboid(side>0?0:-15,-1,-2,15,2,5)
+                        .uv(450,475).cuboid(side>0?0:-14,1,3,14,1,12),ModelTransform.pivot(side*23,0,0));
+                    head.addChild("tusk_"+side,ModelPartBuilder.create()
+                        .uv(385,448).cuboid(-1,-1,-5,2,3,9)
+                        .uv(385,462).cuboid(-1,-4,-6,2,4,3),ModelTransform.pivot(side*7,4,-13));
+                }
+                ModelPartData stinger=end.getChild("stinger");
+                stinger.addChild("tail_blade",ModelPartBuilder.create()
+                    .uv(410,420).cuboid(-7,-2,0,14,4,11)
+                    .uv(465,420).cuboid(-2,-4,6,4,8,10),ModelTransform.pivot(0,0,13));
                 root.addChild("heart_core",ModelPartBuilder.create().uv(230,448).cuboid(-4,-4,-3,8,8,6),ModelTransform.pivot(0,3,-19));
                 root.addChild("spine_crown",ModelPartBuilder.create().uv(410,80).cuboid(-3,-22,-9,6,14,9)
                     .uv(410,110).cuboid(-2,-18,2,4,10,7),ModelTransform.pivot(0,0,0));
@@ -193,6 +239,31 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
             root.roll+=MathHelper.clamp(entity.getVelocity().length()>0.05?MathHelper.sin(t*0.4f)*0.12f:0,-0.2f,0.2f);
             if(entity.isPrimordial()){
                 float phase=1-entity.getHealth()/entity.getMaxHealth();
+                // A broad hovering pose during charge, with independently moving armor.
+                float hover=Math.max(charge,pulse);
+                left.roll-=hover*0.25f;right.roll+=hover*0.25f;
+                leftTip.yaw-=hover*0.24f;rightTip.yaw+=hover*0.24f;
+                neckBase.pitch-=hover*0.18f;
+                neck.yaw=MathHelper.sin(animationProgress*0.08f)*0.13f*(1-hover);
+                head.pitch-=pulse*0.22f;
+                ModelPart crown=head.getChild("astral_crown");
+                crown.yaw=-animationProgress*(0.025f+phase*0.045f);
+                crown.pivotY=-17-MathHelper.sin(t*0.7f)*1.3f-hover*4;
+                for(int i=0;i<6;i++){
+                    ModelPart shard=crown.getChild("shard_"+i);
+                    shard.pitch=MathHelper.sin(t+i*1.05f)*0.24f;
+                    shard.roll=0.15f+phase*0.22f+hover*0.2f;
+                }
+                for(int side:new int[]{-1,1}){
+                    ModelPart mantle=root.getChild("mantle_"+side);
+                    mantle.roll=side*(0.15f+MathHelper.cos(t)*0.16f+hover*0.38f);
+                    mantle.getChild("tip").pitch=MathHelper.sin(t-0.8f)*0.2f;
+                    (side==1?leftTip:rightTip).getChild("blade").roll=side*(MathHelper.cos(t-1.6f)*0.32f-dive*0.25f);
+                    head.getChild("tusk_"+side).yaw=side*hover*0.12f;
+                }
+                ModelPart tailBlade=tailEnd.getChild("stinger").getChild("tail_blade");
+                tailBlade.roll=MathHelper.sin(animationProgress*0.10f-3.1f)*0.24f;
+                tailBlade.yaw=MathHelper.cos(animationProgress*0.12f-3.4f)*0.35f;
                 ModelPart halo=root.getChild("halo");
                 halo.yaw=animationProgress*(0.012f+phase*0.022f);
                 halo.pitch=0.15f+MathHelper.sin(t*0.4f)*0.12f;
@@ -219,6 +290,15 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
                     root.getChild("shoulder_"+side).roll=side*(MathHelper.cos(t)*0.12f+charge*0.14f);
                     (side==1?left:right).getChild("secondary").roll=side*(MathHelper.cos(t-0.8f)*0.24f-dive*0.30f);
                 }
+            }
+            if(entity.isPrimordial()&&entity.deathTime>0){
+                float fall=Math.min(1,entity.deathTime/20f);
+                root.roll=fall*1.1f;root.pitch=fall*0.65f;
+                root.getChild("halo").pivotY=-29-fall*12;
+                head.getChild("astral_crown").pivotY=-17-fall*9;
+                left.roll=-fall*1.0f;right.roll=fall*1.0f;
+                for(int side:new int[]{-1,1})root.getChild("rear_wing_"+side).roll=-side*fall*0.8f;
+                jaw.pitch=0.55f+fall*0.3f;
             }
             for(int x:new int[]{-7,7}) for(int z:new int[]{-9,11}) {
                 ModelPart leg=root.getChild("leg_"+x+"_"+z);

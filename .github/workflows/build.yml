@@ -23,7 +23,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile('build/libs/mega-end-1.2.1.jar') as jar:
+          with zipfile.ZipFile('build/libs/mega-end-1.2.2.jar') as jar:
               required = ['data/mega_end/structure/forgotten_citadel.nbt',
                           'data/mega_end/worldgen/structure/forgotten_citadel.json',
                           'data/mega_end/worldgen/structure_set/forgotten_citadel.json',
@@ -93,11 +93,18 @@ jobs:
                   assert 'assets/mega_end/textures/item/'+crystal+'.png' in jar.namelist()
               phases = [jar.read('assets/mega_end/textures/entity/primordial_dragon'+suffix+'.png') for suffix in ['', '_awakened', '_rage']]
               assert len({hashlib.sha256(p).digest() for p in phases}) == 3
-              print('Verified trophy geometry, sky panorama, crystals and boss palettes')
+              for suffix in ['', '_awakened', '_rage']:
+                  glow = jar.read('assets/mega_end/textures/entity/primordial_glow'+suffix+'.png')
+                  assert struct.unpack('>II',glow[16:24])==(512,512)
+              assert len({hashlib.sha256(jar.read('assets/mega_end/textures/entity/primordial_glow'+s+'.png')).digest() for s in ['', '_awakened', '_rage']})==3
+              for path in ['assets/mega_end/textures/item/primordial_blade.png','assets/mega_end/models/item/primordial_blade.json','data/mega_end/recipe/primordial_blade.json','data/mega_end/advancement/blade_of_the_first.json']:
+                  assert path in jar.namelist(),path
+              assert any(n.endswith('/DragonFatherRenderer$PrimordialGlow.class') for n in jar.namelist())
+              print('Verified primordial blade and phase-specific emissive textures')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mega-end-1.2.1
+          name: mega-end-1.2.2
           path: |
-            build/libs/mega-end-1.2.1.jar
+            build/libs/mega-end-1.2.2.jar
           if-no-files-found: error
