@@ -21,7 +21,7 @@ jobs:
       - run: gradle clean build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: mega-end-0.2.0
+          name: mega-end-0.3.0
           path: |
-            build/libs/mega-end-0.2.0.jar
+            build/libs/mega-end-0.3.0.jar
           if-no-files-found: error

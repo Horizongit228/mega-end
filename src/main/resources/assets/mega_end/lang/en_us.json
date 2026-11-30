@@ -15,5 +15,21 @@
   "item.mega_end.enderite_helmet": "Enderite Helmet",
   "item.mega_end.enderite_chestplate": "Enderite Chestplate",
   "item.mega_end.enderite_leggings": "Enderite Leggings",
-  "item.mega_end.enderite_boots": "Enderite Boots"
+  "item.mega_end.enderite_boots": "Enderite Boots",
+  "itemGroup.mega_end.main": "Mega End",
+  "block.mega_end.end_log": "End Log",
+  "block.mega_end.end_wood": "End Wood",
+  "block.mega_end.stripped_end_log": "Stripped End Log",
+  "block.mega_end.stripped_end_wood": "Stripped End Wood",
+  "block.mega_end.end_planks": "End Planks",
+  "block.mega_end.end_leaves": "End Leaves",
+  "block.mega_end.end_sapling": "End Sapling",
+  "block.mega_end.end_stairs": "End Stairs",
+  "block.mega_end.end_slab": "End Slab",
+  "block.mega_end.end_fence": "End Fence",
+  "block.mega_end.end_fence_gate": "End Fence Gate",
+  "block.mega_end.end_door": "End Door",
+  "block.mega_end.end_trapdoor": "End Trapdoor",
+  "block.mega_end.end_button": "End Button",
+  "block.mega_end.end_pressure_plate": "End Pressure Plate"
 }

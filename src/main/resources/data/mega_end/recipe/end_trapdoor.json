@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "mega_end:end_planks"
+    }
+  },
+  "result": {
+    "id": "mega_end:end_trapdoor",
+    "count": 2
+  }
+}

@@ -1,7 +1,7 @@
 plugins {
     id 'fabric-loom' version '1.7.4'
 }
-version = '0.2.0'
+version = '0.3.0'
 group = 'io.github.horizongit228'
 base { archivesName = 'mega-end' }
 repositories {
@@ -27,6 +27,7 @@ def textureSource = file('textures-src')
 tasks.register('generateTextures') {
     inputs.dir(textureSource)
     inputs.property('minecraftTextureVersion', '1.21.1')
+    inputs.file('gradle/end-content.gradle')
     outputs.dir(textureDir)
     doLast {
         def root = textureDir.get().asFile
@@ -99,6 +100,7 @@ tasks.register('generateTextures') {
             [1,2].each { layer ->
                 save(recolor(load('models/armor/netherite_layer_' + layer)), 'models/armor/enderite_layer_' + layer)
             }
+            project.ext.generateEndContent(root, vanilla)
         } finally {
             vanilla.close()
         }
@@ -107,3 +109,5 @@ tasks.register('generateTextures') {
 sourceSets.main.resources.srcDir(tasks.named('generateTextures'))
 tasks.named('processResources') { dependsOn(tasks.named('generateTextures')) }
 tasks.named('sourcesJar') { dependsOn(tasks.named('generateTextures')) }
+
+apply from: 'gradle/end-content.gradle'

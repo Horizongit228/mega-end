@@ -15,5 +15,21 @@
   "item.mega_end.enderite_helmet": "Эндеритовый шлем",
   "item.mega_end.enderite_chestplate": "Эндеритовый нагрудник",
   "item.mega_end.enderite_leggings": "Эндеритовые поножи",
-  "item.mega_end.enderite_boots": "Эндеритовые ботинки"
+  "item.mega_end.enderite_boots": "Эндеритовые ботинки",
+  "itemGroup.mega_end.main": "Mega End",
+  "block.mega_end.end_log": "Эндовое бревно",
+  "block.mega_end.end_wood": "Эндовая древесина",
+  "block.mega_end.stripped_end_log": "Обтёсанное эндовое бревно",
+  "block.mega_end.stripped_end_wood": "Обтёсанная эндовая древесина",
+  "block.mega_end.end_planks": "Эндовые доски",
+  "block.mega_end.end_leaves": "Эндовая листва",
+  "block.mega_end.end_sapling": "Эндовый саженец",
+  "block.mega_end.end_stairs": "Эндовые ступеньки",
+  "block.mega_end.end_slab": "Эндовая плита",
+  "block.mega_end.end_fence": "Эндовый забор",
+  "block.mega_end.end_fence_gate": "Эндовая калитка",
+  "block.mega_end.end_door": "Эндовая дверь",
+  "block.mega_end.end_trapdoor": "Эндовый люк",
+  "block.mega_end.end_button": "Эндовая кнопка",
+  "block.mega_end.end_pressure_plate": "Эндовая нажимная плита"
 }

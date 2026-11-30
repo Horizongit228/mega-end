@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "tag": "mega_end:end_logs"
+    }
+  ],
+  "result": {
+    "id": "mega_end:end_planks",
+    "count": 4
+  }
+}

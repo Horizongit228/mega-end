@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mega_end:end_log",
+    "mega_end:end_wood",
+    "mega_end:stripped_end_log",
+    "mega_end:stripped_end_wood"
+  ]
+}

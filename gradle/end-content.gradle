@@ -1,0 +1,128 @@
+// Generate matching wood models/textures and the real jigsaw structure template.
+ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
+    def map = ['stripped_warped_stem':'stripped_end_log','stripped_warped_hyphae':'stripped_end_wood',
+        'warped_stem':'end_log','warped_hyphae':'end_wood',
+        'warped_planks':'end_planks','warped_stairs':'end_stairs','warped_slab':'end_slab',
+        'warped_fence_gate':'end_fence_gate','warped_fence':'end_fence',
+        'warped_door':'end_door','warped_trapdoor':'end_trapdoor','warped_button':'end_button',
+        'warped_pressure_plate':'end_pressure_plate','azalea_leaves':'end_leaves','oak_sapling':'end_sapling']
+    def ordered = map.keySet().sort { -it.length() }
+    def rename = { String s ->
+        ordered.each { k -> s = s.replace(k, map[k]) }
+        s
+    }
+    def write = { String path, byte[] bytes ->
+        def output = new File(root, path)
+        output.parentFile.mkdirs()
+        output.bytes = bytes
+    }
+    def tint = { image ->
+        def output = new java.awt.image.BufferedImage(image.width,image.height,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for (int y=0;y<image.height;y++) for (int x=0;x<image.width;x++) {
+            int p=image.getRGB(x,y), alpha=(p>>>24)&255
+            if (alpha==0) continue
+            int v=((((p>>>16)&255)*3+((p>>>8)&255)*6+(p&255))/10) as int
+            int red=Math.min(255,(int)(v*0.90+22)), green=Math.min(255,(int)(v*0.52+9)), blue=Math.min(255,(int)(v*1.12+28))
+            output.setRGB(x,y,(alpha<<24)|(red<<16)|(green<<8)|blue)
+        }
+        def bytes = new ByteArrayOutputStream()
+        javax.imageio.ImageIO.write(output,'png',bytes)
+        bytes.toByteArray()
+    }
+    vanilla.entries().each { e ->
+        String path=e.name
+        if (!path.startsWith('assets/minecraft/') || e.isDirectory()) return
+        String rel=path.substring('assets/minecraft/'.length())
+        if (!(rel.startsWith('blockstates/') || rel.startsWith('models/block/') || rel.startsWith('models/item/') || rel.startsWith('textures/block/') || rel.startsWith('textures/item/'))) return
+        String filename=rel.substring(rel.lastIndexOf('/')+1)
+        if (!ordered.any { k -> filename.startsWith(k+'.') || filename.startsWith(k+'_') }) return
+        String target='assets/mega_end/'+rename(rel)
+        if (rel.endsWith('.json')) {
+            String content=vanilla.getInputStream(e).withCloseable { it.getText('UTF-8') }
+            ordered.each { k ->
+                ['block/','item/'].each { dir ->
+                    content=content.replace('minecraft:'+dir+k,'mega_end:'+dir+map[k])
+                    content=content.replace('"'+dir+k,'"mega_end:'+dir+map[k])
+                }
+            }
+            write(target,content.getBytes('UTF-8'))
+        } else if (rel.endsWith('.png')) {
+            write(target, tint(vanilla.getInputStream(e).withCloseable { javax.imageio.ImageIO.read(it) }))
+        } else if (rel.endsWith('.mcmeta')) {
+            write(target, vanilla.getInputStream(e).withCloseable { it.bytes })
+        }
+    }
+    // A real single-piece structure with a 41 x 41 block footprint, 27 blocks high.
+    def palette=['minecraft:air','minecraft:end_stone_bricks','minecraft:purpur_block','minecraft:purpur_pillar',
+        'minecraft:obsidian','minecraft:crying_obsidian','minecraft:polished_blackstone_bricks',
+        'minecraft:sea_lantern','minecraft:chest','minecraft:end_stone','mega_end:end_planks','minecraft:ladder']
+    def cells=[:]
+    def put={ int x,int y,int z,int state -> if(x>=0&&x<41&&z>=0&&z<41&&y>=0&&y<27) cells[(y*41+z)*41+x]=state }
+    for(int x=2;x<39;x++) for(int z=2;z<39;z++) {
+        put(x,3,z, (x==20||z==20)?2:1)
+        if(x==2||x==38||z==2||z==38) for(int y=0;y<3;y++) put(x,y,z,4)
+        for(int y=4;y<12;y++) put(x,y,z,0)
+        if(x==2||x==38||z==2||z==38) {
+            boolean gate=z==2&&Math.abs(x-20)<=2
+            for(int y=4;y<12;y++) if(!gate||y>=10) put(x,y,z,y==4||y==10?6:1)
+            if((x+z)%3!=0) put(x,12,z,2)
+        }
+    }
+    for(int cx : [6,34]) for(int cz : [6,34]) {
+        for(int y=0;y<24;y++) for(int dx=-4;dx<=4;dx++) for(int dz=-4;dz<=4;dz++) {
+            int x=cx+dx,z=cz+dz
+            boolean wall=Math.abs(dx)==4||Math.abs(dz)==4
+            if(y<4) put(x,y,z,4)
+            else if(wall) {
+                boolean doorway=y<=7&&((dz==4&&cz==6)||(dz==-4&&cz==34))&&Math.abs(dx)<=1
+                boolean slit=(y==10||y==11||y==17||y==18)&&(dx==0||dz==0)
+                put(x,y,z,doorway||slit?0:(y%6==0?2:(Math.abs(dx)==4&&Math.abs(dz)==4?3:1)))
+            } else put(x,y,z,y==4||y==15||y==23?10:0)
+        }
+        // North-facing ladder attached to the solid south wall.
+        for(int y=5;y<=24;y++) put(cx+1,y,cz+3,11)
+        for(int dx=-4;dx<=4;dx++) for(int dz=-4;dz<=4;dz++)
+            if(Math.abs(dx)==4||Math.abs(dz)==4) { put(cx+dx,24,cz+dz,6); if((dx+dz)%2==0) put(cx+dx,25,cz+dz,2) }
+        put(cx,24,cz,5); put(cx,25,cz,7); put(cx+2,16,cz+2,8)
+    }
+    for(int x=13;x<=27;x++) for(int z=13;z<=27;z++) {
+        for(int y=4;y<=14;y++) {
+            boolean wall=x==13||x==27||z==13||z==27
+            boolean entrance=z==13&&Math.abs(x-20)<=2&&y<=9
+            put(x,y,z,y==4?2:y==14?6:wall&&!entrance?(y==5||y==12?3:1):0)
+        }
+        for(int y=15;y<=20;y++) {
+            int radius=7-(y-15)
+            if(Math.max(Math.abs(x-20),Math.abs(z-20))==radius) put(x,y,z,2)
+        }
+    }
+    for(int y=20;y<=24;y++) put(20,y,20,y==24?7:5)
+    put(17,5,24,8);put(23,5,24,8)
+    for(int x : [10,30]) for(int z : [10,30]) {put(x,4,z,6);put(x,5,z,3);put(x,6,z,7)}
+    for(int x=18;x<=22;x++) for(int z=0;z<=2;z++) for(int y=0;y<=z;y++) put(x,y,z,1)
+    def target=new File(root,'data/mega_end/structure/forgotten_citadel.nbt')
+    target.parentFile.mkdirs()
+    new DataOutputStream(new java.util.zip.GZIPOutputStream(new FileOutputStream(target))).withCloseable { out ->
+        def namedInt={ String name,int val -> out.writeByte(3);out.writeUTF(name);out.writeInt(val) }
+        def namedString={ String name,String val -> out.writeByte(8);out.writeUTF(name);out.writeUTF(val) }
+        def intList={ String name,List values -> out.writeByte(9);out.writeUTF(name);out.writeByte(3);out.writeInt(values.size());values.each{out.writeInt(it as int)} }
+        out.writeByte(10);out.writeUTF('')
+        namedInt('DataVersion',3955);intList('size',[41,27,41])
+        out.writeByte(9);out.writeUTF('palette');out.writeByte(10);out.writeInt(palette.size())
+        palette.each { name ->
+            namedString('Name',name)
+            if(name=='minecraft:ladder') {
+                out.writeByte(10);out.writeUTF('Properties');namedString('facing','north');namedString('waterlogged','false');out.writeByte(0)
+            }
+            out.writeByte(0)
+        }
+        out.writeByte(9);out.writeUTF('blocks');out.writeByte(10);out.writeInt(cells.size())
+        cells.keySet().sort().each { key ->
+            int x=key%41,z=((key.intdiv(41))%41),y=key.intdiv(1681),state=cells[key]
+            intList('pos',[x,y,z]);namedInt('state',state)
+            if(state==8) {out.writeByte(10);out.writeUTF('nbt');namedString('id','minecraft:chest');namedString('LootTable','mega_end:chests/forgotten_citadel');out.writeByte(0)}
+            out.writeByte(0)
+        }
+        out.writeByte(9);out.writeUTF('entities');out.writeByte(10);out.writeInt(0);out.writeByte(0)
+    }
+}

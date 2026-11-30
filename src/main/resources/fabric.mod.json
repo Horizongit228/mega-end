@@ -1,13 +1,16 @@
 {
   "schemaVersion": 1,
   "id": "mega_end",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "name": "Mega End",
   "description": "An expansion of the End dimension.",
   "environment": "*",
   "entrypoints": {
     "main": [
       "io.github.horizongit228.megaend.MegaEnd"
+    ],
+    "client": [
+      "io.github.horizongit228.megaend.MegaEndClient"
     ]
   },
   "depends": {
@@ -15,5 +18,8 @@
     "minecraft": "1.21.1",
     "java": ">=21",
     "fabric-api": ">=0.115.6"
-  }
+  },
+  "mixins": [
+    "mega_end.mixins.json"
+  ]
 }
