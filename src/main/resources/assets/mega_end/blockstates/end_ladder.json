@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mega_end:block/end_ladder",
+      "uvlock": true
+    },
+    "facing=east": {
+      "model": "mega_end:block/end_ladder",
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=south": {
+      "model": "mega_end:block/end_ladder",
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=west": {
+      "model": "mega_end:block/end_ladder",
+      "y": 270,
+      "uvlock": true
+    }
+  }
+}

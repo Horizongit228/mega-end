@@ -1,7 +1,7 @@
 plugins {
     id 'fabric-loom' version '1.7.4'
 }
-version = '0.5.0'
+version = '0.6.0'
 group = 'io.github.horizongit228'
 base { archivesName = 'mega-end' }
 repositories {
@@ -29,6 +29,7 @@ tasks.register('generateTextures') {
     inputs.property('minecraftTextureVersion', '1.21.1')
     inputs.file('gradle/end-content.gradle')
     inputs.file('gradle/end-stone.gradle')
+    inputs.file('gradle/end-fluids.gradle')
     outputs.dir(textureDir)
     doLast {
         def root = textureDir.get().asFile
@@ -103,6 +104,7 @@ tasks.register('generateTextures') {
             }
             project.ext.generateEndContent(root, vanilla)
             project.ext.generateEndStone(root, vanilla)
+            project.ext.generateEndFluids(root, vanilla)
         } finally {
             vanilla.close()
         }
@@ -115,3 +117,5 @@ tasks.named('sourcesJar') { dependsOn(tasks.named('generateTextures')) }
 apply from: 'gradle/end-content.gradle'
 
 apply from: 'gradle/end-stone.gradle'
+
+apply from: 'gradle/end-fluids.gradle'

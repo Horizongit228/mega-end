@@ -55,7 +55,7 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
     // A real single-piece structure with a 41 x 41 block footprint, 27 blocks high.
     def palette=['minecraft:air','minecraft:end_stone_bricks','minecraft:purpur_block','minecraft:purpur_pillar',
         'minecraft:obsidian','minecraft:crying_obsidian','minecraft:polished_blackstone_bricks',
-        'minecraft:sea_lantern','minecraft:chest','minecraft:end_stone','mega_end:end_planks','minecraft:ladder','minecraft:jigsaw','mega_end:polished_end_stone','mega_end:end_stone_tiles','mega_end:chiseled_end_stone','mega_end:end_stone_pillar','mega_end:cracked_end_stone_bricks','minecraft:purpur_stairs','minecraft:iron_bars','minecraft:bookshelf','minecraft:ender_chest']
+        'minecraft:sea_lantern','minecraft:chest','minecraft:end_stone','mega_end:end_planks','mega_end:end_ladder','minecraft:jigsaw','mega_end:polished_end_stone','mega_end:end_stone_tiles','mega_end:chiseled_end_stone','mega_end:end_stone_pillar','mega_end:cracked_end_stone_bricks','minecraft:purpur_stairs','minecraft:iron_bars','minecraft:bookshelf','minecraft:ender_chest']
     def cells=[:]
     def put={ int x,int y,int z,int state -> if(x>=0&&x<41&&z>=0&&z<41&&y>=0&&y<27) cells[(y*41+z)*41+x]=state }
     for(int x=2;x<39;x++) for(int z=2;z<39;z++) {
@@ -145,7 +145,7 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
             if(name=='minecraft:purpur_stairs') {
                 out.writeByte(10);out.writeUTF('Properties');namedString('facing','south');namedString('half','bottom');namedString('shape','straight');namedString('waterlogged','false');out.writeByte(0)
             }
-            if(name=='minecraft:ladder') {
+            if(name=='mega_end:end_ladder') {
                 out.writeByte(10);out.writeUTF('Properties');namedString('facing','north');namedString('waterlogged','false');out.writeByte(0)
             }
             out.writeByte(0)

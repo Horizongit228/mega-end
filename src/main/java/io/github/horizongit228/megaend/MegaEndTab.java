@@ -19,7 +19,8 @@ public final class MegaEndTab {
                         "enderite_boots", "end_log", "end_wood", "stripped_end_log",
                         "stripped_end_wood", "end_planks", "end_leaves", "end_sapling",
                         "end_stairs", "end_slab", "end_fence", "end_fence_gate",
-                        "end_door", "end_trapdoor", "end_button", "end_pressure_plate"
+                        "end_door", "end_trapdoor", "end_button", "end_pressure_plate",
+                        "end_stick", "end_ladder", "end_ether_bucket", "void_fluid_bucket"
                     }) entries.add(Registries.ITEM.get(Identifier.of("mega_end", name)));
                     EndStoneBuilding.ITEMS.forEach(entries::add);
                 }).build());

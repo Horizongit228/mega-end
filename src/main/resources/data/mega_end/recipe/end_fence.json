@@ -10,7 +10,7 @@
       "item": "mega_end:end_planks"
     },
     "S": {
-      "item": "minecraft:stick"
+      "tag": "mega_end:sticks"
     }
   },
   "result": {

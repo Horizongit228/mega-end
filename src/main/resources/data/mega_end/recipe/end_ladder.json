@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S S",
+    "SSS",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "item": "mega_end:end_stick"
+    }
+  },
+  "result": {
+    "id": "mega_end:end_ladder",
+    "count": 3
+  }
+}

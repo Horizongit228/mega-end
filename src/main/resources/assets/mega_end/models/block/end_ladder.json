@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "texture": "mega_end:block/end_ladder",
+    "particle": "mega_end:block/end_ladder"
+  }
+}

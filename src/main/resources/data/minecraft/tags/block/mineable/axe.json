@@ -13,6 +13,7 @@
     "mega_end:end_door",
     "mega_end:end_trapdoor",
     "mega_end:end_button",
-    "mega_end:end_pressure_plate"
+    "mega_end:end_pressure_plate",
+    "mega_end:end_ladder"
   ]
 }

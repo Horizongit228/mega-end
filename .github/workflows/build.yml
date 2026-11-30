@@ -23,13 +23,17 @@ jobs:
         run: |
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile('build/libs/mega-end-0.5.0.jar') as jar:
+          with zipfile.ZipFile('build/libs/mega-end-0.6.0.jar') as jar:
               required = ['data/mega_end/structure/forgotten_citadel.nbt',
                           'data/mega_end/worldgen/structure/forgotten_citadel.json',
                           'data/mega_end/worldgen/structure_set/forgotten_citadel.json',
                           'data/mega_end/worldgen/template_pool/forgotten_citadel.json',
                           'data/mega_end/worldgen/biome/end_forest.json',
-                          'assets/mega_end/textures/block/polished_end_stone.png']
+                          'assets/mega_end/textures/block/polished_end_stone.png',
+                          'assets/mega_end/textures/block/end_ladder.png',
+                          'assets/mega_end/textures/block/end_ether_still.png',
+                          'assets/mega_end/textures/block/void_fluid_flow.png.mcmeta',
+                          'data/mega_end/worldgen/placed_feature/ether_spring.json']
               for file in required:
                   assert file in jar.namelist(), file
               import gzip
@@ -37,11 +41,12 @@ jobs:
               assert b'mega_end:citadel_anchor' in template
               assert b'mega_end:end_stone_pillar' in template
               assert b'minecraft:purpur_stairs' in template
+              assert b'mega_end:end_ladder' in template
               print('Verified citadel template and new biome assets')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mega-end-0.5.0
+          name: mega-end-0.6.0
           path: |
-            build/libs/mega-end-0.5.0.jar
+            build/libs/mega-end-0.6.0.jar
           if-no-files-found: error

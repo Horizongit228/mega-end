@@ -20,7 +20,8 @@ public final class EndWood {
         Registry.register(Registries.ITEM, id(name), new BlockItem(block, new Item.Settings()));
         return block;
     }
-    public static Block LOG, WOOD, STRIPPED_LOG, STRIPPED_WOOD, PLANKS, LEAVES, SAPLING, DOOR, TRAPDOOR;
+    public static Block LOG, WOOD, STRIPPED_LOG, STRIPPED_WOOD, PLANKS, LEAVES, SAPLING, DOOR, TRAPDOOR, LADDER;
+    public static Item STICK;
     public static void register() {
         LOG = add("end_log", new PillarBlock(copy(Blocks.WARPED_STEM)));
         WOOD = add("end_wood", new PillarBlock(copy(Blocks.WARPED_HYPHAE)));
@@ -44,6 +45,8 @@ public final class EndWood {
         TRAPDOOR = add("end_trapdoor", new TrapdoorBlock(BlockSetType.WARPED, copy(Blocks.WARPED_TRAPDOOR)));
         add("end_button", new ButtonBlock(BlockSetType.WARPED, 30, copy(Blocks.WARPED_BUTTON)));
         add("end_pressure_plate", new PressurePlateBlock(BlockSetType.WARPED, copy(Blocks.WARPED_PRESSURE_PLATE)));
+        LADDER = add("end_ladder", new LadderBlock(copy(Blocks.LADDER)));
+        STICK = Registry.register(Registries.ITEM, id("end_stick"), new Item(new Item.Settings()));
         StrippableBlockRegistry.register(LOG, STRIPPED_LOG);
         StrippableBlockRegistry.register(WOOD, STRIPPED_WOOD);
     }

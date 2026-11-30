@@ -48,5 +48,11 @@
   "block.mega_end.end_stone_tiles_wall": "Ограда из плитки из эндерняка",
   "block.mega_end.chiseled_end_stone": "Резной эндерняк",
   "block.mega_end.cracked_end_stone_bricks": "Потрескавшиеся эндерняковые кирпичи",
-  "block.mega_end.end_stone_pillar": "Эндерняковая колонна"
+  "block.mega_end.end_stone_pillar": "Эндерняковая колонна",
+  "block.mega_end.end_ladder": "Эндер-лестница",
+  "item.mega_end.end_stick": "Эндер-палка",
+  "block.mega_end.end_ether": "Эндовый эфир",
+  "item.mega_end.end_ether_bucket": "Ведро эндового эфира",
+  "block.mega_end.void_fluid": "Жидкость Бездны",
+  "item.mega_end.void_fluid_bucket": "Ведро жидкости Бездны"
 }
