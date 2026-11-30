@@ -3,7 +3,7 @@
   "temperature": 0.5,
   "downfall": 0.5,
   "effects": {
-    "fog_color": 9455760,
+    "fog_color": 10192301,
     "water_color": 4159204,
     "water_fog_color": 329011,
     "sky_color": 0,
@@ -46,7 +46,7 @@
     [],
     [],
     [
-      "mega_end:dense_chorus"
+      "mega_end:end_tree"
     ],
     []
   ]

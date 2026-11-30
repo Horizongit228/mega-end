@@ -1,7 +1,7 @@
 {
   "block.mega_end.enderite_ore": "Enderite Ore",
   "item.mega_end.enderite_crystal": "Enderite Crystal",
-  "biome.mega_end.chorus_forest": "Chorus Forest",
+  "biome.mega_end.chorus_forest": "End Forest (legacy)",
   "item.mega_end.end_key": "End Key",
   "message.mega_end.overworld_only": "The End Key only works in the Overworld.",
   "message.mega_end.dismount": "Dismount or stop sleeping first.",
@@ -31,5 +31,22 @@
   "block.mega_end.end_door": "End Door",
   "block.mega_end.end_trapdoor": "End Trapdoor",
   "block.mega_end.end_button": "End Button",
-  "block.mega_end.end_pressure_plate": "End Pressure Plate"
+  "block.mega_end.end_pressure_plate": "End Pressure Plate",
+  "biome.mega_end.end_forest": "End Forest",
+  "block.mega_end.end_stone_stairs": "End Stone Stairs",
+  "block.mega_end.end_stone_slab": "End Stone Slab",
+  "block.mega_end.end_stone_wall": "End Stone Wall",
+  "block.mega_end.end_stone_button": "End Stone Button",
+  "block.mega_end.end_stone_pressure_plate": "End Stone Pressure Plate",
+  "block.mega_end.polished_end_stone": "Polished End Stone",
+  "block.mega_end.polished_end_stone_stairs": "Polished End Stone Stairs",
+  "block.mega_end.polished_end_stone_slab": "Polished End Stone Slab",
+  "block.mega_end.polished_end_stone_wall": "Polished End Stone Wall",
+  "block.mega_end.end_stone_tiles": "End Stone Tile",
+  "block.mega_end.end_stone_tiles_stairs": "End Stone Tile Stairs",
+  "block.mega_end.end_stone_tiles_slab": "End Stone Tile Slab",
+  "block.mega_end.end_stone_tiles_wall": "End Stone Tile Wall",
+  "block.mega_end.chiseled_end_stone": "Chiseled End Stone",
+  "block.mega_end.cracked_end_stone_bricks": "Cracked End Stone Bricks",
+  "block.mega_end.end_stone_pillar": "End Stone Pillar"
 }

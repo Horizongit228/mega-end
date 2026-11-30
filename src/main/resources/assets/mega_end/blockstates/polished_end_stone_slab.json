@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mega_end:block/polished_end_stone_slab"
+    },
+    "type=top": {
+      "model": "mega_end:block/polished_end_stone_slab_top"
+    },
+    "type=double": {
+      "model": "mega_end:block/polished_end_stone"
+    }
+  }
+}

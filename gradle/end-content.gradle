@@ -55,7 +55,7 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
     // A real single-piece structure with a 41 x 41 block footprint, 27 blocks high.
     def palette=['minecraft:air','minecraft:end_stone_bricks','minecraft:purpur_block','minecraft:purpur_pillar',
         'minecraft:obsidian','minecraft:crying_obsidian','minecraft:polished_blackstone_bricks',
-        'minecraft:sea_lantern','minecraft:chest','minecraft:end_stone','mega_end:end_planks','minecraft:ladder']
+        'minecraft:sea_lantern','minecraft:chest','minecraft:end_stone','mega_end:end_planks','minecraft:ladder','minecraft:jigsaw']
     def cells=[:]
     def put={ int x,int y,int z,int state -> if(x>=0&&x<41&&z>=0&&z<41&&y>=0&&y<27) cells[(y*41+z)*41+x]=state }
     for(int x=2;x<39;x++) for(int z=2;z<39;z++) {
@@ -100,6 +100,8 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
     put(17,5,24,8);put(23,5,24,8)
     for(int x : [10,30]) for(int z : [10,30]) {put(x,4,z,6);put(x,5,z,3);put(x,6,z,7)}
     for(int x=18;x<=22;x++) for(int z=0;z<=2;z++) for(int y=0;y<=z;y++) put(x,y,z,1)
+    // Named anchor places the center of the temple at the candidate surface, not a random corner.
+    put(20,4,20,12)
     def target=new File(root,'data/mega_end/structure/forgotten_citadel.nbt')
     target.parentFile.mkdirs()
     new DataOutputStream(new java.util.zip.GZIPOutputStream(new FileOutputStream(target))).withCloseable { out ->
@@ -111,6 +113,9 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
         out.writeByte(9);out.writeUTF('palette');out.writeByte(10);out.writeInt(palette.size())
         palette.each { name ->
             namedString('Name',name)
+            if(name=='minecraft:jigsaw') {
+                out.writeByte(10);out.writeUTF('Properties');namedString('orientation','down_south');out.writeByte(0)
+            }
             if(name=='minecraft:ladder') {
                 out.writeByte(10);out.writeUTF('Properties');namedString('facing','north');namedString('waterlogged','false');out.writeByte(0)
             }
@@ -120,6 +125,7 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
         cells.keySet().sort().each { key ->
             int x=key%41,z=((key.intdiv(41))%41),y=key.intdiv(1681),state=cells[key]
             intList('pos',[x,y,z]);namedInt('state',state)
+            if(state==12) {out.writeByte(10);out.writeUTF('nbt');namedString('id','minecraft:jigsaw');namedString('name','mega_end:citadel_anchor');namedString('target','minecraft:empty');namedString('pool','minecraft:empty');namedString('joint','rollable');namedString('final_state','minecraft:purpur_block');namedInt('placement_priority',0);namedInt('selection_priority',0);out.writeByte(0)}
             if(state==8) {out.writeByte(10);out.writeUTF('nbt');namedString('id','minecraft:chest');namedString('LootTable','mega_end:chests/forgotten_citadel');out.writeByte(0)}
             out.writeByte(0)
         }

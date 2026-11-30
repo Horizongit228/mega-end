@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "mega_end:end_stone_tiles"
+  },
+  "result": {
+    "id": "mega_end:end_stone_tiles_slab",
+    "count": 2
+  }
+}

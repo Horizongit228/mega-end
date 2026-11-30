@@ -21,6 +21,7 @@ public final class MegaEndTab {
                         "end_stairs", "end_slab", "end_fence", "end_fence_gate",
                         "end_door", "end_trapdoor", "end_button", "end_pressure_plate"
                     }) entries.add(Registries.ITEM.get(Identifier.of("mega_end", name)));
+                    EndStoneBuilding.ITEMS.forEach(entries::add);
                 }).build());
     }
 }

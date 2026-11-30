@@ -23,8 +23,9 @@ import net.minecraft.world.gen.feature.PlacedFeature;
 
 public final class MegaEnd implements ModInitializer {
     public static final String MOD_ID = "mega_end";
-    public static final RegistryKey<Biome> CHORUS_FOREST =
+    public static final RegistryKey<Biome> LEGACY_CHORUS_FOREST =
             RegistryKey.of(RegistryKeys.BIOME, id("chorus_forest"));
+    public static final RegistryKey<Biome> END_FOREST = RegistryKey.of(RegistryKeys.BIOME, id("end_forest"));
     public static final RegistryKey<PlacedFeature> ENDERITE_ORE_FEATURE =
             RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("enderite_ore"));
     public static final Block ENDERITE_ORE = new Block(
@@ -55,12 +56,9 @@ public final class MegaEnd implements ModInitializer {
 
         EnderiteEquipment.register();
         EndWood.register();
+        EndStoneBuilding.register();
         MegaEndTab.register();
-        BiomeModifications.addFeature(
-                BiomeSelectors.includeByKey(CHORUS_FOREST, BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS),
-                GenerationStep.Feature.VEGETAL_DECORATION,
-                RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("end_tree")));
-        TheEndBiomes.addHighlandsBiome(CHORUS_FOREST, 4.0);
+        TheEndBiomes.addHighlandsBiome(END_FOREST, 3.0);
         BiomeModifications.addFeature(
                 BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS,
                         BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS),
@@ -68,7 +66,7 @@ public final class MegaEnd implements ModInitializer {
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("dense_chorus")));
         BiomeModifications.addFeature(
                 BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS,
-                        BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS, CHORUS_FOREST),
+                        BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS, END_FOREST, LEGACY_CHORUS_FOREST),
                 GenerationStep.Feature.UNDERGROUND_ORES, ENDERITE_ORE_FEATURE);
     }
 }

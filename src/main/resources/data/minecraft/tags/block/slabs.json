@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "mega_end:end_stone_slab",
+    "mega_end:polished_end_stone_slab",
+    "mega_end:end_stone_tiles_slab"
+  ]
+}

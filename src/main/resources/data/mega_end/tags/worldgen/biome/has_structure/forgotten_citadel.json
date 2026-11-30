@@ -3,6 +3,8 @@
   "values": [
     "minecraft:end_highlands",
     "mega_end:chorus_forest",
-    "minecraft:end_midlands"
+    "minecraft:end_midlands",
+    "mega_end:end_forest",
+    "minecraft:end_barrens"
   ]
 }

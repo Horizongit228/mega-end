@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mega_end:chorus_forest"
+    "mega_end:chorus_forest",
+    "mega_end:end_forest"
   ]
 }

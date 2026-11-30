@@ -1,0 +1,34 @@
+// Derive custom masonry textures from the vanilla End Stone pixels.
+ext.generateEndStone = { File root, java.util.zip.ZipFile vanilla ->
+    def load = { String name -> vanilla.getInputStream(vanilla.getEntry('assets/minecraft/textures/block/'+name+'.png')).withCloseable { javax.imageio.ImageIO.read(it) } }
+    def base=load('end_stone'), bricks=load('end_stone_bricks')
+    def img={ -> new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB) }
+    def shade={ int p,int shift ->
+        int rr=Math.max(0,Math.min(255,((p>>>16)&255)+shift))
+        int gg=Math.max(0,Math.min(255,((p>>>8)&255)+shift))
+        int bb=Math.max(0,Math.min(255,(p&255)+shift))
+        (0xff000000 as int)|(rr<<16)|(gg<<8)|bb
+    }
+    def save={ String name, image ->
+        def target=new File(root,'assets/mega_end/textures/block/'+name+'.png')
+        target.parentFile.mkdirs()
+        javax.imageio.ImageIO.write(image,'png',target)
+    }
+    ['polished_end_stone','end_stone_tiles','chiseled_end_stone','cracked_end_stone_bricks','end_stone_pillar','end_stone_pillar_top'].each { name ->
+        def out=img()
+        for(int y=0;y<16;y++) for(int x=0;x<16;x++){
+            int p=(name=='cracked_end_stone_bricks'?bricks:base).getRGB(x,y), s=0
+            if(name=='polished_end_stone') s=(x==0||y==0)?13:(x==15||y==15)?-20:4
+            if(name=='end_stone_tiles') s=(x%8==0||y%8==0)?-32:(x%8==1||y%8==1)?10:3
+            if(name=='chiseled_end_stone') {
+                int dx=Math.abs(2*x-15),dy=Math.abs(2*y-15)
+                s=(dx+dy>=12&&dx+dy<=18)?-30:(dx+dy<8)?12:(x==0||y==0||x==15||y==15)?-20:3
+            }
+            if(name=='cracked_end_stone_bricks') s=((y<9&&x==5+y.intdiv(3))||(y>=7&&x==12-(y-7).intdiv(2)))?-43:0
+            if(name=='end_stone_pillar') s=(x%4==0)?-24:(x%4==1)?12:0
+            if(name=='end_stone_pillar_top') s=(x==1||x==14||y==1||y==14)?-25:5
+            out.setRGB(x,y,shade(p,s))
+        }
+        save(name,out)
+    }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "mega_end:polished_end_stone"
+    }
+  },
+  "result": {
+    "id": "mega_end:end_stone_tiles",
+    "count": 4
+  }
+}
