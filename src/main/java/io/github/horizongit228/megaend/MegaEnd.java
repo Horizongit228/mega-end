@@ -57,19 +57,11 @@ public final class MegaEnd implements ModInitializer {
         EnderiteEquipment.register();
         EndWood.register();
         EndStoneBuilding.register();
-        EndFluids.register();
+        EndWildlife.register();
         DragonBoss.register();
         SecretContent.register();
         MegaEndTab.register();
         TheEndBiomes.addHighlandsBiome(END_FOREST, 3.0);
-        BiomeModifications.addFeature(
-                BiomeSelectors.includeByKey(END_FOREST, BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS),
-                GenerationStep.Feature.FLUID_SPRINGS,
-                RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("ether_spring")));
-        BiomeModifications.addFeature(
-                BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_BARRENS),
-                GenerationStep.Feature.FLUID_SPRINGS,
-                RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("void_spring")));
         BiomeModifications.addFeature(
                 BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS),
                 GenerationStep.Feature.VEGETAL_DECORATION,

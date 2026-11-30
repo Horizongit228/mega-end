@@ -1,5 +1,5 @@
-// Independent, seamless animated still and flowing sprites; no external resources.
-ext.generateEndFluids = { File root, java.util.zip.ZipFile vanilla ->
+// End wood accessories.
+ext.generateEndAccessories = { File root, java.util.zip.ZipFile vanilla ->
     def load={ String path -> vanilla.getInputStream(vanilla.getEntry('assets/minecraft/textures/'+path+'.png')).withCloseable { javax.imageio.ImageIO.read(it) } }
     def save={ String path, image ->
         def output=new File(root,'assets/mega_end/textures/'+path+'.png')
@@ -19,33 +19,4 @@ ext.generateEndFluids = { File root, java.util.zip.ZipFile vanilla ->
     }
     save('block/end_ladder',recolorWood(load('block/ladder')))
     save('item/end_stick',recolorWood(load('item/stick')))
-    ['end_ether','void_fluid'].each { name ->
-        boolean danger=name=='void_fluid'
-        ['still','flow'].each { type ->
-            int width=type=='flow'?32:16, frames=16
-            def sheet=new java.awt.image.BufferedImage(width,width*frames,java.awt.image.BufferedImage.TYPE_INT_ARGB)
-            for(int frame=0;frame<frames;frame++) for(int y=0;y<width;y++) for(int x=0;x<width;x++){
-                double px=x*2*Math.PI/width,py=y*2*Math.PI/width,t=frame*2*Math.PI/frames
-                double v=Math.sin(px*2+Math.sin(py-t)+t)*0.45+Math.cos(py*2-px+(type=='flow'?2*t:t))*0.35+Math.sin(px*3+py*3-t)*0.20
-                int level=(int)((v+1)*45)
-                int spark=(Math.sin(px*5+py*3-t)>0.88&&Math.cos(py*4-px+t)>0.70)?35:0
-                int red=danger?Math.min(255,85+level*2+spark):Math.min(255,42+level+spark)
-                int green=danger?Math.min(255,4+level.intdiv(3)+spark):Math.min(255,24+level+spark)
-                int blue=danger?Math.min(255,49+level+spark):Math.min(255,115+level+spark)
-                sheet.setRGB(x,frame*width+y,rgba(danger?255:205,red,green,blue))
-            }
-            save('block/'+name+'_'+type,sheet)
-        }
-        def original=load('item/water_bucket')
-        def bucket=new java.awt.image.BufferedImage(original.width,original.height,java.awt.image.BufferedImage.TYPE_INT_ARGB)
-        for(int y=0;y<original.height;y++) for(int x=0;x<original.width;x++){
-            int p=original.getRGB(x,y),alpha=(p>>>24)&255,red=(p>>>16)&255,green=(p>>>8)&255,blue=p&255
-            if(blue>red+20&&blue>green+8) {
-                int v=blue.intdiv(2)
-                p=danger?rgba(alpha,Math.min(255,70+v),20,Math.min(255,40+v)):rgba(alpha,Math.min(255,35+v),Math.min(255,20+v.intdiv(2)),Math.min(255,100+v))
-            }
-            bucket.setRGB(x,y,p)
-        }
-        save('item/'+name+'_bucket',bucket)
-    }
 }

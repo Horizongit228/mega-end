@@ -51,10 +51,6 @@
   "block.mega_end.end_stone_pillar": "Эндерняковая колонна",
   "block.mega_end.end_ladder": "Эндер-лестница",
   "item.mega_end.end_stick": "Эндер-палка",
-  "block.mega_end.end_ether": "Эндовый эфир",
-  "item.mega_end.end_ether_bucket": "Ведро эндового эфира",
-  "block.mega_end.void_fluid": "Жидкость Бездны",
-  "item.mega_end.void_fluid_bucket": "Ведро жидкости Бездны",
   "entity.mega_end.dragon_father": "Отец драконов",
   "item.mega_end.dragon_sigil": "Печать дракона",
   "item.mega_end.ancient_dragon_heart": "Сердце древнего дракона",
@@ -98,5 +94,13 @@
   "advancement.mega_end.first_fragment": "Забытое эхо",
   "advancement.mega_end.heart_bearer": "За пределами дракона",
   "advancement.mega_end.dragonsteel": "Выковано в сумерках",
-  "advancement.mega_end.last_secret": "Последняя тайна"
+  "advancement.mega_end.last_secret": "Последняя тайна",
+  "entity.mega_end.chorus_crawler": "Хорусовый ползун",
+  "item.mega_end.chorus_crawler_spawn_egg": "Яйцо призыва: Хорусовый ползун",
+  "entity.mega_end.crystal_sentinel": "Кристальный страж",
+  "item.mega_end.crystal_sentinel_spawn_egg": "Яйцо призыва: Кристальный страж",
+  "entity.mega_end.void_stalker": "Сталкер Бездны",
+  "item.mega_end.void_stalker_spawn_egg": "Яйцо призыва: Сталкер Бездны",
+  "item.mega_end.enderite_bow": "Эндеритовый лук",
+  "block.mega_end.end_bookshelf": "Эндер-книжная полка"
 }

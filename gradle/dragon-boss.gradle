@@ -16,7 +16,8 @@ ext.generateDragonBoss = { File root ->
       [0,230,75,12,'plate'],[80,230,108,27,'membrane'],[150,230,64,11,'membrane'],
       [0,280,60,9,'plate'],[62,280,80,18,'membrane'],[150,280,46,10,'membrane'],[220,280,20,10,'horn'],
       [0,325,70,35,'scale'],[80,325,26,16,'plate'],[130,325,34,18,'scale'],[180,325,30,16,'scale'],[220,325,38,18,'scale'],[280,325,14,8,'horn'],
-      [0,365,60,29,'scale'],[80,365,25,15,'plate'],[0,405,48,25,'scale'],[80,405,35,16,'horn']
+      [0,365,60,29,'scale'],[80,365,25,15,'plate'],[0,405,48,25,'scale'],[80,405,35,16,'horn'],
+      [320,0,54,27,'scale'],[380,0,27,13,'plate'],[320,80,40,4,'plate'],[320,90,45,9,'membrane'],[320,120,34,18,'scale'],[365,120,26,12,'horn']
     ]
     [false,true].each { rage ->
         def texture=new java.awt.image.BufferedImage(512,512,java.awt.image.BufferedImage.TYPE_INT_ARGB)

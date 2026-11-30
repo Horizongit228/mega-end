@@ -23,7 +23,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile('build/libs/mega-end-0.8.0.jar') as jar:
+          with zipfile.ZipFile('build/libs/mega-end-0.9.0.jar') as jar:
               required = ['data/mega_end/structure/forgotten_citadel.nbt',
                           'data/mega_end/worldgen/structure/forgotten_citadel.json',
                           'data/mega_end/worldgen/structure_set/forgotten_citadel.json',
@@ -31,9 +31,8 @@ jobs:
                           'data/mega_end/worldgen/biome/end_forest.json',
                           'assets/mega_end/textures/block/polished_end_stone.png',
                           'assets/mega_end/textures/block/end_ladder.png',
-                          'assets/mega_end/textures/block/end_ether_still.png',
-                          'assets/mega_end/textures/block/void_fluid_flow.png.mcmeta',
-                          'data/mega_end/worldgen/placed_feature/ether_spring.json',
+                          'assets/mega_end/textures/block/end_bookshelf.png',
+                          'assets/mega_end/textures/item/enderite_bow_pulling_2.png',
                           'assets/mega_end/textures/entity/dragon_father.png',
                           'data/mega_end/loot_table/entities/dragon_father.json']
               for file in required:
@@ -50,11 +49,15 @@ jobs:
                   assert b'mega_end:' + secret.encode() + b'_anchor' in gzip.decompress(jar.read('data/mega_end/structure/'+secret+'.nbt'))
               for secret in ['astral_fields','eclipse_wastes']:
                   assert 'data/mega_end/worldgen/biome/'+secret+'.json' in jar.namelist()
-              print('Verified boss textures and discovery content')
+              for mob in ['chorus_crawler','crystal_sentinel','void_stalker']:
+                  assert 'assets/mega_end/textures/entity/'+mob+'.png' in jar.namelist()
+                  assert 'assets/mega_end/models/item/'+mob+'_spawn_egg.json' in jar.namelist()
+              assert not any('void_fluid' in n or 'end_ether' in n or 'ether_spring' in n or 'void_spring' in n for n in jar.namelist())
+              print('Verified wildlife, boss textures and discovery content')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mega-end-0.8.0
+          name: mega-end-0.9.0
           path: |
-            build/libs/mega-end-0.8.0.jar
+            build/libs/mega-end-0.9.0.jar
           if-no-files-found: error

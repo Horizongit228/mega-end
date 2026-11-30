@@ -1,0 +1,48 @@
+ext.generateWildlife = { File root, java.util.zip.ZipFile vanilla ->
+    def load={ String path -> vanilla.getInputStream(vanilla.getEntry('assets/minecraft/textures/'+path+'.png')).withCloseable { javax.imageio.ImageIO.read(it) } }
+    def save={ String name, image ->
+        def output=new File(root,'assets/mega_end/textures/'+name+'.png')
+        output.parentFile.mkdirs()
+        javax.imageio.ImageIO.write(image,'png',output)
+    }
+    def clamp={ int v -> Math.max(0,Math.min(255,v)) }
+    def rgba={ int a,int r,int g,int b -> (a<<24)|(clamp(r)<<16)|(clamp(g)<<8)|clamp(b) }
+    ['chorus_crawler','crystal_sentinel','void_stalker'].eachWithIndex { name,k ->
+        def img=new java.awt.image.BufferedImage(128,128,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<128;y++) for(int x=0;x<128;x++){
+            int grain=((x*29+y*17+x*y*3)%11)-5, r=k==0?89:k==1?72:43,g=k==0?53:k==1?85:27,b=k==0?109:k==1?112:61
+            int v=grain+((x%7==0||y%6==0)?-12:0)
+            if(k==0&&y>=28&&y<50&&x<55){r=146;g=98;b=159;v+=((x+y)%8==0)?20:0}
+            if(k==1&&((y>=35&&y<50&&x<30)||(x>=55&&y>=22&&y<35))){r=70;g=180;b=207;v+=20}
+            if(k==2&&x>=55&&y>=22&&y<35){r=136;g=57;b=123}
+            // Front face of head: eyes on cuboid front UV.
+            int ex=k==0?68:65,ey=k==0?8:10
+            if(y>=ey+2&&y<=ey+3&&((x>=ex+1&&x<=ex+3)||(x>=ex+6&&x<=ex+8))){
+                r=k==1?105:248;g=k==1?238:k==0?214:80;b=k==1?255:k==0?126:185;v=0
+            }
+            img.setRGB(x,y,rgba(255,r+v,g+v,b+v))
+        }
+        save('entity/'+name,img)
+    }
+    ['bow','bow_pulling_0','bow_pulling_1','bow_pulling_2'].each { name ->
+        def source=load('item/'+name)
+        def img=new java.awt.image.BufferedImage(source.width,source.height,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<source.height;y++)for(int x=0;x<source.width;x++){
+            int p=source.getRGB(x,y),a=(p>>>24)&255,r=(p>>>16)&255,g=(p>>>8)&255,b=p&255
+            if(a==0)continue
+            if(r>g+14&&g>b+8){int v=((r*3+g*6+b)/10) as int;p=rgba(a,(int)(v*1.1+22),(int)(v*0.60+10),(int)(v*1.35+38))}
+            img.setRGB(x,y,p)
+        }
+        save('item/enderite_'+name,img)
+    }
+    def source=load('block/bookshelf')
+    def shelf=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+    for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+        int p=source.getRGB(x,y),r=(p>>>16)&255,g=(p>>>8)&255,b=p&255
+        if(y<2||y==7||y==8||y>=14||x==0||x==15){
+            int v=((r*3+g*6+b)/10) as int;p=rgba(255,(int)(v*0.9+22),(int)(v*0.52+9),(int)(v*1.12+28))
+        }
+        shelf.setRGB(x,y,p)
+    }
+    save('block/end_bookshelf',shelf)
+}

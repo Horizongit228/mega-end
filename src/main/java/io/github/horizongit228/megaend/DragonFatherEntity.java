@@ -14,6 +14,11 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -23,7 +28,9 @@ import net.minecraft.world.Heightmap;
 
 public final class DragonFatherEntity extends FlyingEntity {
     private final ServerBossBar bossBar = new ServerBossBar(Text.translatable("entity.mega_end.dragon_father"), BossBar.Color.PURPLE, BossBar.Style.PROGRESS);
+    private static final TrackedData<Integer> ATTACK_POSE=DataTracker.registerData(DragonFatherEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private BlockPos arena;
+    private boolean rageAnnounced;
     private int attackClock;
     public DragonFatherEntity(EntityType<? extends DragonFatherEntity> type, World world) {
         super(type, world);
@@ -31,6 +38,13 @@ public final class DragonFatherEntity extends FlyingEntity {
         setPersistent();
         experiencePoints = 500;
     }
+    @Override protected void initDataTracker(DataTracker.Builder builder){super.initDataTracker(builder);builder.add(ATTACK_POSE,0);}
+    public int getAttackPose(){return dataTracker.get(ATTACK_POSE);}
+    @Override protected SoundEvent getAmbientSound(){return SoundEvents.ENTITY_ENDER_DRAGON_AMBIENT;}
+    @Override protected SoundEvent getHurtSound(DamageSource source){return SoundEvents.ENTITY_ENDER_DRAGON_HURT;}
+    @Override protected SoundEvent getDeathSound(){return SoundEvents.ENTITY_ENDER_DRAGON_DEATH;}
+    @Override protected float getSoundVolume(){return 2.5f;}
+    @Override public float getSoundPitch(){return 0.62f;}
     public static DefaultAttributeContainer.Builder createAttributes() {
         return MobEntity.createMobAttributes()
             .add(EntityAttributes.GENERIC_MAX_HEALTH, 600)
@@ -55,6 +69,8 @@ public final class DragonFatherEntity extends FlyingEntity {
         bossBar.setPercent(getHealth()/getMaxHealth());
         boolean enraged = getHealth() <= getMaxHealth()/2;
         bossBar.setColor(enraged ? BossBar.Color.RED : BossBar.Color.PURPLE);
+        if(enraged&&!rageAnnounced){rageAnnounced=true;playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL,4.0f,0.48f);world.spawnParticles(ParticleTypes.DRAGON_BREATH,getX(),getY()+1.8,getZ(),90,2,1.5,2,0.1);}
+        if(age%(enraged?18:27)==0)playSound(SoundEvents.ENTITY_ENDER_DRAGON_FLAP,2.0f,enraged?0.8f:0.6f);
         PlayerEntity target = null;
         double best = 96*96;
         for (ServerPlayerEntity player : world.getPlayers()) {
@@ -88,8 +104,11 @@ public final class DragonFatherEntity extends FlyingEntity {
         }
         if (age % 7 == 0) world.spawnParticles(enraged ? ParticleTypes.DRAGON_BREATH : ParticleTypes.REVERSE_PORTAL,
                 getX(),getY()+1.3,getZ(),enraged?12:5,1.8,0.6,1.8,0.015);
-        if (target == null) return;
+        if (target == null) {dataTracker.set(ATTACK_POSE,0);return;}
         int interval = enraged ? 48 : 80;
+        int pose=enraged&&attackClock%120>=108?3:swoop?2:attackClock%interval>=interval-12?1:0;
+        dataTracker.set(ATTACK_POSE,pose);
+        if(swoop&&cycle==100)playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL,3.0f,0.72f);
         if (attackClock % interval == interval-12) {
             world.spawnParticles(ParticleTypes.DRAGON_BREATH,getX(),getY()+1.6,getZ(),24,1,0.6,1,0.04);
             playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 3.0f, 0.65f);
@@ -101,6 +120,7 @@ public final class DragonFatherEntity extends FlyingEntity {
             DragonFireballEntity ball = new DragonFireballEntity(world,this,direction);
             ball.setPosition(launch.x,launch.y,launch.z);
             world.spawnEntity(ball);
+            playSound(SoundEvents.ENTITY_ENDER_DRAGON_SHOOT,2.5f,0.65f);
         }
         if (swoop && best < 5.5*5.5 && attackClock%20==0) {
             if (target.damage(world.getDamageSources().mobAttack(this),enraged?20:14)) {
@@ -120,11 +140,13 @@ public final class DragonFatherEntity extends FlyingEntity {
         super.writeCustomDataToNbt(nbt);
         if(arena!=null) nbt.putLong("Arena",arena.asLong());
         nbt.putInt("AttackClock",attackClock);
+        nbt.putBoolean("RageAnnounced",rageAnnounced);
     }
     @Override public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         if(nbt.contains("Arena")) arena=BlockPos.fromLong(nbt.getLong("Arena"));
         attackClock=nbt.getInt("AttackClock");
+        rageAnnounced=nbt.getBoolean("RageAnnounced");
         setNoGravity(true);
     }
 }
