@@ -24,7 +24,6 @@ tasks.withType(JavaCompile).configureEach {
 }
 def textureDir = layout.buildDirectory.dir('generated/mega-end-resources')
 def textureSource = file('textures-src')
-sourceSets.main.resources.srcDir(textureDir)
 tasks.register('generateTextures') {
     inputs.dir(textureSource)
     outputs.dir(textureDir)
@@ -38,4 +37,6 @@ tasks.register('generateTextures') {
         }
     }
 }
+sourceSets.main.resources.srcDir(tasks.named('generateTextures'))
 tasks.named('processResources') { dependsOn(tasks.named('generateTextures')) }
+tasks.named('sourcesJar') { dependsOn(tasks.named('generateTextures')) }
