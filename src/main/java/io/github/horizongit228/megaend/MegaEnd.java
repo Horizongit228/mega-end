@@ -31,6 +31,8 @@ public final class MegaEnd implements ModInitializer {
             AbstractBlock.Settings.copy(Blocks.END_STONE).strength(3.0f, 9.0f).requiresTool());
     public static final Item ENDERITE_CRYSTAL = new Item(new Item.Settings());
 
+    public static final Item END_KEY = new EndKeyItem(new Item.Settings().maxCount(16));
+
     private static Identifier id(String path) {
         return Identifier.of(MOD_ID, path);
     }
@@ -41,11 +43,15 @@ public final class MegaEnd implements ModInitializer {
         Registry.register(Registries.ITEM, id("enderite_ore"),
                 new BlockItem(ENDERITE_ORE, new Item.Settings()));
         Registry.register(Registries.ITEM, id("enderite_crystal"), ENDERITE_CRYSTAL);
+        Registry.register(Registries.ITEM, id("end_key"), END_KEY);
 
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL)
                 .register(entries -> entries.add(ENDERITE_ORE));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS)
                 .register(entries -> entries.add(ENDERITE_CRYSTAL));
+
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS)
+                .register(entries -> entries.add(END_KEY));
 
         TheEndBiomes.addHighlandsBiome(CHORUS_FOREST, 0.8);
         BiomeModifications.addFeature(

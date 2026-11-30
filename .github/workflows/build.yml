@@ -17,10 +17,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
-      - run: gradle build --no-daemon
+          cache-disabled: true
+      - run: gradle clean build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: mega-end-0.1.0
+          name: mega-end-0.1.1
           path: |
-            build/libs/mega-end-0.1.0.jar
+            build/libs/mega-end-0.1.1.jar
           if-no-files-found: error

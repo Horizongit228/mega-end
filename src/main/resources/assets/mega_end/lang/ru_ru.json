@@ -1,5 +1,9 @@
 {
   "block.mega_end.enderite_ore": "Эндеритовая руда",
   "item.mega_end.enderite_crystal": "Эндеритовый кристалл",
-  "biome.mega_end.chorus_forest": "Хорусовый лес"
+  "biome.mega_end.chorus_forest": "Хорусовый лес",
+  "item.mega_end.end_key": "Ключ Энда",
+  "message.mega_end.overworld_only": "Ключ Энда работает только в обычном мире.",
+  "message.mega_end.dismount": "Слезь с транспорта или встань с кровати.",
+  "message.mega_end.unavailable": "Энд недоступен."
 }

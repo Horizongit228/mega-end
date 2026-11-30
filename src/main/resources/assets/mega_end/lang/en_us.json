@@ -1,5 +1,9 @@
 {
   "block.mega_end.enderite_ore": "Enderite Ore",
   "item.mega_end.enderite_crystal": "Enderite Crystal",
-  "biome.mega_end.chorus_forest": "Chorus Forest"
+  "biome.mega_end.chorus_forest": "Chorus Forest",
+  "item.mega_end.end_key": "End Key",
+  "message.mega_end.overworld_only": "The End Key only works in the Overworld.",
+  "message.mega_end.dismount": "Dismount or stop sleeping first.",
+  "message.mega_end.unavailable": "The End is unavailable."
 }

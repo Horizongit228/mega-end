@@ -1,4 +1,4 @@
-# Mega End 0.1.0
+# Mega End 0.1.1
 
 Minecraft Java 1.21.1 · Fabric · Java 21.
 
@@ -7,17 +7,20 @@ Minecraft Java 1.21.1 · Fabric · Java 21.
 - Эндеритовая руда (`mega_end:enderite_ore`): заменяет эндерняк, жилы до 4 блоков, 2 попытки на чанк, Y=16–72, только на внешних островах.
 - Эндеритовый кристалл (`mega_end:enderite_crystal`): выпадает при добыче железной киркой или лучше; поддерживаются Удача и Шёлковое касание.
 
+- Ключ Энда (`mega_end:end_key`): бесформенный рецепт — око Эндера + обсидиан. Правый клик в обычном мире отправляет игрока на стандартную платформу Энда. В выживании расходуется, в творческом режиме нет. Возвращение обычным способом.
+
 ## Сборка
-Установите JDK 21 и Gradle 8.8. Выполните `gradle build`. JAR находится в `build/libs/` (не sources).
+Установите JDK 21 и Gradle 8.8. Выполните `gradle build --stacktrace`. JAR находится в `build/libs/` (не sources).
 GitHub Actions автоматически собирает мод при push; архив доступен на вкладке Actions после успешной сборки.
 
-Для установки нужны Fabric Loader 0.16.14 и Fabric API для 1.21.1. Поместите оба JAR (мод и Fabric API) в папку mods.
+Для установки нужны Fabric Loader 0.16.14 и Fabric API 0.115.6+1.21.1 или новее для 1.21.1. Поместите оба JAR (мод и Fabric API) в папку mods.
 
 ## Проверка в игре
 Создайте тестовый мир или исследуйте новые чанки Энда. В Энде выполните:
 `/locate biome mega_end:chorus_forest`
 `/give @s mega_end:enderite_ore`
 `/give @s mega_end:enderite_crystal`
+`/give @s mega_end:end_key`
 `/place feature mega_end:enderite_ore`
 
 Проверьте генерацию, выпадение руды с разными кирками и отсутствие руды в обычном мире. Кристаллы пока не имеют рецептов.

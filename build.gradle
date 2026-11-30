@@ -1,15 +1,18 @@
 plugins {
     id 'fabric-loom' version '1.7.4'
 }
-version = '0.1.0'
+version = '0.1.1'
 group = 'io.github.horizongit228'
 base { archivesName = 'mega-end' }
-repositories { mavenCentral() }
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.1'
     mappings 'net.fabricmc:yarn:1.21.1+build.3:v2'
     modImplementation 'net.fabricmc:fabric-loader:0.16.14'
-    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.102.1+1.21.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.115.6+1.21.1'
 }
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -20,45 +23,19 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 def textureDir = layout.buildDirectory.dir('generated/mega-end-resources')
+def textureSource = file('textures-src')
 sourceSets.main.resources.srcDir(textureDir)
 tasks.register('generateTextures') {
+    inputs.dir(textureSource)
     outputs.dir(textureDir)
     doLast {
         def root = textureDir.get().asFile
-        def write = { image, name ->
-            def file = new File(root, 'assets/mega_end/textures/' + name + '.png')
-            file.parentFile.mkdirs()
-            javax.imageio.ImageIO.write(image, 'png', file)
+        fileTree(textureSource).matching { include '**/*.png.b64' }.each { source ->
+            def relative = textureSource.toPath().relativize(source.toPath()).toString()
+            def output = new File(root, 'assets/mega_end/textures/' + relative.substring(0, relative.length()-4))
+            output.parentFile.mkdirs()
+            output.bytes = source.getText('UTF-8').trim().decodeBase64()
         }
-        def ore = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
-        def rng = new Random(228)
-        def stone = [0xffd9d5a5,0xffe6e2b3,0xffc7c594,0xfff0ecc0,0xffd3cf9d]
-        for (int y=0;y<16;y++) for (int x=0;x<16;x++)
-            ore.setRGB(x,y,stone[rng.nextInt(stone.size())].intValue())
-        def shards = [[2,3],[10,2],[6,9],[12,11],[1,13]]
-        for (def s: shards) {
-            int x=s[0], y=s[1]
-            ore.setRGB(x,y,0xff50316e as int)
-            ore.setRGB(x+1,y,0xff9865cb as int)
-            ore.setRGB(x,y+1,0xffb98aef as int)
-            ore.setRGB(x+1,y+1,0xffe4c6ff as int)
-            ore.setRGB(x+2,y+1,0xff7346a6 as int)
-            ore.setRGB(x+1,y+2,0xff50316e as int)
-        }
-        write(ore,'block/enderite_ore')
-        def crystal = new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
-        def g=crystal.createGraphics()
-        def poly = { xs, ys, color ->
-            g.setColor(new java.awt.Color(color as int, true))
-            g.fillPolygon(xs as int[],ys as int[],xs.size())
-        }
-        poly([8,12,13,9,5,3,4],[1,5,10,15,13,9,5],0xff422454)
-        poly([8,11,12,9,6,4,5],[2,5,10,14,12,9,5],0xff9662ce)
-        poly([8,5,4,7],[2,5,9,8],0xffe7c7ff)
-        poly([8,11,12,9,7],[2,5,10,14,8],0xffb789ef)
-        poly([7,9,6,4],[8,14,12,9],0xff67408f)
-        g.dispose()
-        write(crystal,'item/enderite_crystal')
     }
 }
 tasks.named('processResources') { dependsOn(tasks.named('generateTextures')) }
