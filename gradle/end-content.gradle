@@ -79,13 +79,13 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
                 put(x,y,z,doorway?0:slit?19:(y%6==0?13:(Math.abs(dx)==4&&Math.abs(dz)==4?16:(y%7==0?17:1))))
             } else put(x,y,z,y==4||y==15||y==23?10:0)
         }
+        for(int dx=-4;dx<=4;dx++) for(int dz=-4;dz<=4;dz++)
+            if(Math.abs(dx)==4||Math.abs(dz)==4) { put(cx+dx,24,cz+dz,6); if((dx+dz)%2==0) put(cx+dx,25,cz+dz,2) }
         // Offset from the doorway and window; solid backing at every height.
         for(int y=5;y<=24;y++) {
             put(cx+3,y,cz+4,16)
             put(cx+3,y,cz+3,11)
         }
-        for(int dx=-4;dx<=4;dx++) for(int dz=-4;dz<=4;dz++)
-            if(Math.abs(dx)==4||Math.abs(dz)==4) { put(cx+dx,24,cz+dz,6); if((dx+dz)%2==0) put(cx+dx,25,cz+dz,2) }
         put(cx,24,cz,5); put(cx,25,cz,7); put(cx+2,16,cz+2,8)
     }
     for(int x=13;x<=27;x++) for(int z=13;z<=27;z++) {
