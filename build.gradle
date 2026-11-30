@@ -1,7 +1,7 @@
 plugins {
     id 'fabric-loom' version '1.7.4'
 }
-version = '0.1.1'
+version = '0.2.0'
 group = 'io.github.horizongit228'
 base { archivesName = 'mega-end' }
 repositories {
@@ -26,6 +26,7 @@ def textureDir = layout.buildDirectory.dir('generated/mega-end-resources')
 def textureSource = file('textures-src')
 tasks.register('generateTextures') {
     inputs.dir(textureSource)
+    inputs.property('minecraftTextureVersion', '1.21.1')
     outputs.dir(textureDir)
     doLast {
         def root = textureDir.get().asFile
@@ -34,6 +35,72 @@ tasks.register('generateTextures') {
             def output = new File(root, 'assets/mega_end/textures/' + relative.substring(0, relative.length()-4))
             output.parentFile.mkdirs()
             output.bytes = source.getText('UTF-8').trim().decodeBase64()
+        }
+        // Use the exact vanilla pixel geometry, then apply our custom color accents.
+        def cache = new File(gradle.gradleUserHomeDir, 'caches/fabric-loom/1.21.1')
+        def candidates = [new File(cache, 'minecraft-client.jar'), new File(cache, 'minecraft-merged.jar')]
+        candidates.addAll(fileTree(cache).matching { include '**/*.jar' }.files)
+        def vanilla = null
+        for (def candidate : candidates.unique()) {
+            if (!candidate.isFile()) continue
+            def zip = new java.util.zip.ZipFile(candidate)
+            if (zip.getEntry('assets/minecraft/textures/block/end_stone.png') != null) {
+                vanilla = zip
+                break
+            }
+            zip.close()
+        }
+        if (vanilla == null) throw new GradleException('Minecraft 1.21.1 client texture assets not found in Loom cache: ' + cache)
+        try {
+            def load = { path ->
+                def entry = vanilla.getEntry('assets/minecraft/textures/' + path + '.png')
+                if (entry == null) throw new GradleException('Missing vanilla texture: ' + path)
+                vanilla.getInputStream(entry).withCloseable { javax.imageio.ImageIO.read(it) }
+            }
+            def save = { img, path ->
+                def target = new File(root, 'assets/mega_end/textures/' + path + '.png')
+                target.parentFile.mkdirs()
+                javax.imageio.ImageIO.write(img, 'png', target)
+            }
+            def stone = load('block/end_stone')
+            def oldOre = javax.imageio.ImageIO.read(new File(root, 'assets/mega_end/textures/block/enderite_ore.png'))
+            def ore = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            for (int y=0;y<16;y++) for (int x=0;x<16;x++) {
+                int p = oldOre.getRGB(x,y)
+                int red = (p >>> 16) & 255
+                int green = (p >>> 8) & 255
+                int blue = p & 255
+                ore.setRGB(x,y, blue > red && blue > green ? p : stone.getRGB(x,y))
+            }
+            save(ore, 'block/enderite_ore')
+            def recolor = { img ->
+                def result = new java.awt.image.BufferedImage(img.width, img.height, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+                for (int y=0;y<img.height;y++) for (int x=0;x<img.width;x++) {
+                    int p=img.getRGB(x,y)
+                    int alpha=(p >>> 24)&255
+                    if (alpha==0) continue
+                    int red=(p>>>16)&255, green=(p>>>8)&255, blue=p&255
+                    int value=(red*3+green*6+blue)/10
+                    // Preserve brown handles and recolor the metal in violet.
+                    if (red-green>15 && green-blue>9) {
+                        result.setRGB(x,y,p)
+                    } else {
+                        int rr=Math.min(255,(int)(value*1.12+18))
+                        int gg=Math.min(255,(int)(value*0.72+6))
+                        int bb=Math.min(255,(int)(value*1.40+35))
+                        result.setRGB(x,y,(alpha<<24)|(rr<<16)|(gg<<8)|bb)
+                    }
+                }
+                result
+            }
+            ['ingot','sword','pickaxe','axe','shovel','hoe','helmet','chestplate','leggings','boots'].each { name ->
+                save(recolor(load('item/netherite_' + name)), 'item/enderite_' + name)
+            }
+            [1,2].each { layer ->
+                save(recolor(load('models/armor/netherite_layer_' + layer)), 'models/armor/enderite_layer_' + layer)
+            }
+        } finally {
+            vanilla.close()
         }
     }
 }

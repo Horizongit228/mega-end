@@ -5,5 +5,15 @@
   "item.mega_end.end_key": "End Key",
   "message.mega_end.overworld_only": "The End Key only works in the Overworld.",
   "message.mega_end.dismount": "Dismount or stop sleeping first.",
-  "message.mega_end.unavailable": "The End is unavailable."
+  "message.mega_end.unavailable": "The End is unavailable.",
+  "item.mega_end.enderite_ingot": "Enderite Ingot",
+  "item.mega_end.enderite_sword": "Enderite Sword",
+  "item.mega_end.enderite_pickaxe": "Enderite Pickaxe",
+  "item.mega_end.enderite_axe": "Enderite Axe",
+  "item.mega_end.enderite_shovel": "Enderite Shovel",
+  "item.mega_end.enderite_hoe": "Enderite Hoe",
+  "item.mega_end.enderite_helmet": "Enderite Helmet",
+  "item.mega_end.enderite_chestplate": "Enderite Chestplate",
+  "item.mega_end.enderite_leggings": "Enderite Leggings",
+  "item.mega_end.enderite_boots": "Enderite Boots"
 }

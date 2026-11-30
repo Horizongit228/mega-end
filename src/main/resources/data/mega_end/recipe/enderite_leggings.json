@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "###",
+    "# #",
+    "# #"
+  ],
+  "key": {
+    "#": {
+      "item": "mega_end:enderite_ingot"
+    }
+  },
+  "result": {
+    "id": "mega_end:enderite_leggings",
+    "count": 1
+  }
+}

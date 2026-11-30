@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mega_end:enderite_helmet",
+    "mega_end:enderite_chestplate",
+    "mega_end:enderite_leggings",
+    "mega_end:enderite_boots"
+  ]
+}

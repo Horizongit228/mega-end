@@ -53,7 +53,13 @@ public final class MegaEnd implements ModInitializer {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS)
                 .register(entries -> entries.add(END_KEY));
 
-        TheEndBiomes.addHighlandsBiome(CHORUS_FOREST, 0.8);
+        EnderiteEquipment.register();
+        TheEndBiomes.addHighlandsBiome(CHORUS_FOREST, 4.0);
+        BiomeModifications.addFeature(
+                BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS,
+                        BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS),
+                GenerationStep.Feature.VEGETAL_DECORATION,
+                RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("dense_chorus")));
         BiomeModifications.addFeature(
                 BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS,
                         BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS, CHORUS_FOREST),
