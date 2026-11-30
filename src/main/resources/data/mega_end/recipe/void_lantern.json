@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "G#G",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "mega_end:void_fragment"
+    },
+    "#": {
+      "item": "minecraft:glowstone"
+    }
+  },
+  "result": {
+    "id": "mega_end:void_lantern",
+    "count": 1
+  }
+}

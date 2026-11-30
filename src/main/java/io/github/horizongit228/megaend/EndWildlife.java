@@ -44,7 +44,7 @@ public final class EndWildlife {
         STALKER=mob("void_stalker",0.85f,1.9f,26,6,0.30,3,0x23182e,0xdc609f);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(MegaEnd.END_FOREST,BiomeKeys.END_HIGHLANDS),SpawnGroup.MONSTER,CRAWLER,14,2,4);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(SecretContent.ASTRAL,BiomeKeys.END_MIDLANDS),SpawnGroup.MONSTER,SENTINEL,9,1,2);
-        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(SecretContent.ECLIPSE,BiomeKeys.END_HIGHLANDS),SpawnGroup.MONSTER,STALKER,10,1,2);
+        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(SecretContent.ECLIPSE,DragonExpansion.VOID_DUNES,BiomeKeys.END_HIGHLANDS),SpawnGroup.MONSTER,STALKER,10,1,2);
         Block shelf=Registry.register(Registries.BLOCK,id("end_bookshelf"),new Block(AbstractBlock.Settings.copy(Blocks.BOOKSHELF)));
         item("end_bookshelf",new BlockItem(shelf,new Item.Settings()));
         BOW=item("enderite_bow",new EnderiteBow(new Item.Settings().maxDamage(1536).fireproof()));

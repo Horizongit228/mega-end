@@ -25,6 +25,7 @@ public final class MegaEndTab {
                     EndStoneBuilding.ITEMS.forEach(entries::add);
                     SecretContent.ITEMS.forEach(entries::add);
                     EndWildlife.ITEMS.forEach(entries::add);
+                    DragonExpansion.ITEMS.forEach(entries::add);
                 }).build());
     }
 }

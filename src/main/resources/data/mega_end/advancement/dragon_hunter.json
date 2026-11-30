@@ -1,0 +1,28 @@
+{
+  "parent": "mega_end:first_fragment",
+  "display": {
+    "icon": {
+      "id": "mega_end:dragon_scale"
+    },
+    "title": {
+      "translate": "advancement.mega_end.dragon_hunter"
+    },
+    "description": {
+      "text": ""
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "mega_end:dragon_father"
+        }
+      }
+    }
+  }
+}

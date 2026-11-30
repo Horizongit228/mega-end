@@ -55,7 +55,7 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
     // A real single-piece structure with a 41 x 41 block footprint, 27 blocks high.
     def palette=['minecraft:air','minecraft:end_stone_bricks','minecraft:purpur_block','minecraft:purpur_pillar',
         'minecraft:obsidian','minecraft:crying_obsidian','minecraft:polished_blackstone_bricks',
-        'minecraft:sea_lantern','minecraft:chest','minecraft:end_stone','mega_end:end_planks','mega_end:end_ladder','minecraft:jigsaw','mega_end:polished_end_stone','mega_end:end_stone_tiles','mega_end:chiseled_end_stone','mega_end:end_stone_pillar','mega_end:cracked_end_stone_bricks','minecraft:purpur_stairs','minecraft:iron_bars','mega_end:end_bookshelf','minecraft:ender_chest']
+        'minecraft:sea_lantern','minecraft:chest','minecraft:end_stone','mega_end:end_planks','mega_end:end_ladder','minecraft:jigsaw','mega_end:polished_end_stone','mega_end:end_stone_tiles','mega_end:chiseled_end_stone','mega_end:end_stone_pillar','mega_end:cracked_end_stone_bricks','minecraft:purpur_stairs','minecraft:iron_bars','mega_end:end_bookshelf','minecraft:ender_chest','mega_end:dragonstone_bricks','mega_end:ancient_gold','mega_end:dragonstone_pillar','mega_end:dragonstone_lamp','mega_end:dragonstone_tiles','mega_end:crimson_mosaic']
     def cells=[:]
     def put={ int x,int y,int z,int state -> if(x>=0&&x<41&&z>=0&&z<41&&y>=0&&y<27) cells[(y*41+z)*41+x]=state }
     for(int x=2;x<39;x++) for(int z=2;z<39;z++) {
@@ -128,6 +128,38 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
     }
     for(int x : [10,30]) for(int z : [10,30]) {put(x,4,z,6);put(x,5,z,3);put(x,6,z,7)}
     for(int x=18;x<=22;x++) for(int z=0;z<=2;z++) { for(int y=0;y<=z;y++) put(x,y,z,9); put(x,z+1,z,18) }
+    // Grand gate, decorated walkways, battlements and furnished tower floors.
+    for(int x : [16,24]) {
+        for(int y=4;y<=12;y++) put(x,y,1,24)
+        put(x,13,1,23);put(x,14,1,25)
+    }
+    for(int x=16;x<=24;x++) {put(x,11,1,22);put(x,12,1,22);if(x%2==0)put(x,13,1,23)}
+    for(int x=11;x<=29;x++) for(int z : [3,37]) {
+        put(x,3,z,26)
+        if(x%6==0){put(x,4,z,24);put(x,5,z,25)}
+    }
+    for(int z=11;z<=29;z++)for(int x : [3,37]){
+        put(x,3,z,26)
+        if(z%6==0){put(x,4,z,24);put(x,5,z,25)}
+    }
+    for(int cx : [6,34]) for(int cz : [6,34]){
+        for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++)
+            if(!(dx==3&&dz==3))put(cx+dx,23,cz+dz,(dx==0||dz==0)?26:22)
+        put(cx-2,16,cz-2,20);put(cx-2,17,cz-2,20)
+        put(cx-2,16,cz+2,8);put(cx,21,cz-3,25)
+        for(int side : [-1,1]) for(int dx=-4;dx<=4;dx++){
+            put(cx+dx,22,cz+side*5,22);put(cx+side*5,22,cz+dx,22)
+        }
+    }
+    // Side gardens, raised altars and detailed temple floor.
+    for(int x : [11,29])for(int z : [15,25]){
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)put(x+dx,3,z+dz,26)
+        put(x,4,z,23);put(x,5,z,25)
+    }
+    for(int x=14;x<=26;x++)for(int z=14;z<=26;z++){
+        if((x==20||z==20)&&!(x==20&&z==20))put(x,4,z,26)
+        if((Math.abs(x-20)==5||Math.abs(z-20)==5)&&(x+z)%2==0)put(x,4,z,27)
+    }
     // Named anchor places the center of the temple at the candidate surface, not a random corner.
     put(20,4,20,12)
     // Validate the actual generated layout before packaging it.

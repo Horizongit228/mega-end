@@ -24,8 +24,8 @@ public abstract class CitadelTerrainMixin {
         if (!anchor.getNamespace().equals("mega_end")) return;
         String path=anchor.getPath();
         int radius=switch(path) {
-            case "citadel_anchor" -> 24;
-            case "astral_observatory_anchor", "eclipse_sanctum_anchor", "lost_archive_anchor" -> 12;
+            case "citadel_anchor", "dragon_arena_anchor" -> 24;
+            case "astral_observatory_anchor", "eclipse_sanctum_anchor", "lost_archive_anchor", "void_outpost_anchor", "dragon_shrine_anchor" -> 12;
             default -> 0;
         };
         if(radius==0) return;
@@ -37,7 +37,7 @@ public abstract class CitadelTerrainMixin {
         for (int dx = -radius; dx <= radius; dx += 4) {
             for (int dz = -radius; dz <= radius; dz += 4) {
                 int h = height(context, x + dx, z + dz);
-                if (h < 40 || h < center - 2 || h > center + 5) {
+                if (h < 40 || h < center - (path.equals("dragon_arena_anchor") ? 4 : 2) || h > center + 5) {
                     cir.setReturnValue(Optional.empty());
                     return;
                 }

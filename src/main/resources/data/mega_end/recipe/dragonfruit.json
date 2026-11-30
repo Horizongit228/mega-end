@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SFS",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "mega_end:azure_shard"
+    },
+    "F": {
+      "item": "minecraft:chorus_fruit"
+    }
+  },
+  "result": {
+    "id": "mega_end:dragonfruit",
+    "count": 2
+  }
+}

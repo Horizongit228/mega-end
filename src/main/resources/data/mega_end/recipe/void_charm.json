@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "DHD",
+    " V "
+  ],
+  "key": {
+    "V": {
+      "item": "mega_end:void_fragment"
+    },
+    "D": {
+      "item": "mega_end:dragonsteel"
+    },
+    "H": {
+      "item": "mega_end:ancient_dragon_heart"
+    }
+  },
+  "result": {
+    "id": "mega_end:void_charm",
+    "count": 1
+  }
+}

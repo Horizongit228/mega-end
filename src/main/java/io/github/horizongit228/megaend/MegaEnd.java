@@ -60,6 +60,7 @@ public final class MegaEnd implements ModInitializer {
         EndWildlife.register();
         DragonBoss.register();
         SecretContent.register();
+        DragonExpansion.register();
         MegaEndTab.register();
         TheEndBiomes.addHighlandsBiome(END_FOREST, 3.0);
         BiomeModifications.addFeature(
@@ -68,7 +69,7 @@ public final class MegaEnd implements ModInitializer {
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("dense_chorus")));
         BiomeModifications.addFeature(
                 BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS,
-                        BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS, END_FOREST, LEGACY_CHORUS_FOREST, SecretContent.ASTRAL, SecretContent.ECLIPSE),
+                        BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS, END_FOREST, LEGACY_CHORUS_FOREST, SecretContent.ASTRAL, SecretContent.ECLIPSE, DragonExpansion.VOID_DUNES),
                 GenerationStep.Feature.UNDERGROUND_ORES, ENDERITE_ORE_FEATURE);
     }
 }

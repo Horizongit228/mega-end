@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "G#G",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "mega_end:dragon_scale"
+    },
+    "#": {
+      "item": "minecraft:glowstone"
+    }
+  },
+  "result": {
+    "id": "mega_end:dragonstone_lamp",
+    "count": 1
+  }
+}

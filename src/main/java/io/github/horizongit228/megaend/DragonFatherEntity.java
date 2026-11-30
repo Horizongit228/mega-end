@@ -40,6 +40,7 @@ public final class DragonFatherEntity extends FlyingEntity {
     }
     @Override protected void initDataTracker(DataTracker.Builder builder){super.initDataTracker(builder);builder.add(ATTACK_POSE,0);}
     public int getAttackPose(){return dataTracker.get(ATTACK_POSE);}
+    public void setArena(BlockPos pos){this.arena=pos.toImmutable();}
     @Override protected SoundEvent getAmbientSound(){return SoundEvents.ENTITY_ENDER_DRAGON_AMBIENT;}
     @Override protected SoundEvent getHurtSound(DamageSource source){return SoundEvents.ENTITY_ENDER_DRAGON_HURT;}
     @Override protected SoundEvent getDeathSound(){return SoundEvents.ENTITY_ENDER_DRAGON_DEATH;}

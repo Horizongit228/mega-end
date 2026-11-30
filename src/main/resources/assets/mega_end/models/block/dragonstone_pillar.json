@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mega_end:block/dragonstone_pillar",
+    "end": "mega_end:block/dragonstone_pillar_top"
+  }
+}

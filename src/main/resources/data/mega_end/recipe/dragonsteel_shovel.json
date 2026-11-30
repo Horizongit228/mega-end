@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "#",
+    "S",
+    "S"
+  ],
+  "key": {
+    "#": {
+      "item": "mega_end:dragonsteel"
+    },
+    "S": {
+      "item": "mega_end:end_stick"
+    }
+  },
+  "result": {
+    "id": "mega_end:dragonsteel_shovel",
+    "count": 1
+  }
+}

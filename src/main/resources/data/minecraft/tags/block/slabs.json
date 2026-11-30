@@ -5,6 +5,8 @@
     "mega_end:polished_end_stone_slab",
     "mega_end:end_stone_tiles_slab",
     "mega_end:astral_bricks_slab",
-    "mega_end:eclipse_bricks_slab"
+    "mega_end:eclipse_bricks_slab",
+    "mega_end:void_bricks_slab",
+    "mega_end:dragonstone_bricks_slab"
   ]
 }

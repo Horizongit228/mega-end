@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mega_end:block/void_bricks",
+    "top": "mega_end:block/void_bricks",
+    "side": "mega_end:block/void_bricks"
+  }
+}

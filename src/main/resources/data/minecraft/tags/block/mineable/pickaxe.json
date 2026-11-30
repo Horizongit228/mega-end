@@ -39,6 +39,25 @@
     "mega_end:astral_bricks_wall",
     "mega_end:eclipse_bricks_stairs",
     "mega_end:eclipse_bricks_slab",
-    "mega_end:eclipse_bricks_wall"
+    "mega_end:eclipse_bricks_wall",
+    "mega_end:void_basalt",
+    "mega_end:void_bricks",
+    "mega_end:void_tiles",
+    "mega_end:void_pillar",
+    "mega_end:void_lantern",
+    "mega_end:dragonstone",
+    "mega_end:dragonstone_bricks",
+    "mega_end:dragonstone_tiles",
+    "mega_end:dragonstone_pillar",
+    "mega_end:dragonstone_lamp",
+    "mega_end:ancient_gold",
+    "mega_end:dragon_scale_block",
+    "mega_end:spent_altar",
+    "mega_end:void_bricks_stairs",
+    "mega_end:void_bricks_slab",
+    "mega_end:void_bricks_wall",
+    "mega_end:dragonstone_bricks_stairs",
+    "mega_end:dragonstone_bricks_slab",
+    "mega_end:dragonstone_bricks_wall"
   ]
 }

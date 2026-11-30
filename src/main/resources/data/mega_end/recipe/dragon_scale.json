@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mega_end:dragon_scale_block"
+    }
+  ],
+  "result": {
+    "id": "mega_end:dragon_scale",
+    "count": 4
+  }
+}

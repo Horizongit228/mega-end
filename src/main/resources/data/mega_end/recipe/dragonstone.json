@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SF",
+    "FS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:end_stone"
+    },
+    "F": {
+      "item": "mega_end:dragon_scale"
+    }
+  },
+  "result": {
+    "id": "mega_end:dragonstone",
+    "count": 4
+  }
+}

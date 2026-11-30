@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "mega_end:void_bricks"
+  },
+  "result": {
+    "id": "mega_end:void_bricks_slab",
+    "count": 2
+  }
+}
