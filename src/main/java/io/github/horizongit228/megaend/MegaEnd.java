@@ -60,8 +60,7 @@ public final class MegaEnd implements ModInitializer {
         MegaEndTab.register();
         TheEndBiomes.addHighlandsBiome(END_FOREST, 3.0);
         BiomeModifications.addFeature(
-                BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS,
-                        BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS),
+                BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS),
                 GenerationStep.Feature.VEGETAL_DECORATION,
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("dense_chorus")));
         BiomeModifications.addFeature(

@@ -55,16 +55,16 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
     // A real single-piece structure with a 41 x 41 block footprint, 27 blocks high.
     def palette=['minecraft:air','minecraft:end_stone_bricks','minecraft:purpur_block','minecraft:purpur_pillar',
         'minecraft:obsidian','minecraft:crying_obsidian','minecraft:polished_blackstone_bricks',
-        'minecraft:sea_lantern','minecraft:chest','minecraft:end_stone','mega_end:end_planks','minecraft:ladder','minecraft:jigsaw']
+        'minecraft:sea_lantern','minecraft:chest','minecraft:end_stone','mega_end:end_planks','minecraft:ladder','minecraft:jigsaw','mega_end:polished_end_stone','mega_end:end_stone_tiles','mega_end:chiseled_end_stone','mega_end:end_stone_pillar','mega_end:cracked_end_stone_bricks','minecraft:purpur_stairs','minecraft:iron_bars','minecraft:bookshelf','minecraft:ender_chest']
     def cells=[:]
     def put={ int x,int y,int z,int state -> if(x>=0&&x<41&&z>=0&&z<41&&y>=0&&y<27) cells[(y*41+z)*41+x]=state }
     for(int x=2;x<39;x++) for(int z=2;z<39;z++) {
-        put(x,3,z, (x==20||z==20)?2:1)
+        put(x,3,z, (Math.abs(x-20)<=1||Math.abs(z-20)<=1)?14:((x+z)%8==0?13:1))
         if(x==2||x==38||z==2||z==38) for(int y=0;y<3;y++) put(x,y,z,4)
         for(int y=4;y<12;y++) put(x,y,z,0)
         if(x==2||x==38||z==2||z==38) {
             boolean gate=z==2&&Math.abs(x-20)<=2
-            for(int y=4;y<12;y++) if(!gate||y>=10) put(x,y,z,y==4||y==10?6:1)
+            for(int y=4;y<12;y++) if(!gate||y>=10) put(x,y,z,y==4||y==10?6:(y==5?13:(y==11?15:((x+z)%7==0?16:1))))
             if((x+z)%3!=0) put(x,12,z,2)
         }
     }
@@ -76,11 +76,14 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
             else if(wall) {
                 boolean doorway=y<=7&&((dz==4&&cz==6)||(dz==-4&&cz==34))&&Math.abs(dx)<=1
                 boolean slit=(y==10||y==11||y==17||y==18)&&(dx==0||dz==0)
-                put(x,y,z,doorway||slit?0:(y%6==0?2:(Math.abs(dx)==4&&Math.abs(dz)==4?3:1)))
+                put(x,y,z,doorway?0:slit?19:(y%6==0?13:(Math.abs(dx)==4&&Math.abs(dz)==4?16:(y%7==0?17:1))))
             } else put(x,y,z,y==4||y==15||y==23?10:0)
         }
-        // North-facing ladder attached to the solid south wall.
-        for(int y=5;y<=24;y++) put(cx+1,y,cz+3,11)
+        // Offset from the doorway and window; solid backing at every height.
+        for(int y=5;y<=24;y++) {
+            put(cx+3,y,cz+4,16)
+            put(cx+3,y,cz+3,11)
+        }
         for(int dx=-4;dx<=4;dx++) for(int dz=-4;dz<=4;dz++)
             if(Math.abs(dx)==4||Math.abs(dz)==4) { put(cx+dx,24,cz+dz,6); if((dx+dz)%2==0) put(cx+dx,25,cz+dz,2) }
         put(cx,24,cz,5); put(cx,25,cz,7); put(cx+2,16,cz+2,8)
@@ -89,7 +92,7 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
         for(int y=4;y<=14;y++) {
             boolean wall=x==13||x==27||z==13||z==27
             boolean entrance=z==13&&Math.abs(x-20)<=2&&y<=9
-            put(x,y,z,y==4?2:y==14?6:wall&&!entrance?(y==5||y==12?3:1):0)
+            put(x,y,z,y==4?14:y==14?6:wall&&!entrance?(y==5||y==12?13:((x%4==1||z%4==1)?16:1)):0)
         }
         for(int y=15;y<=20;y++) {
             int radius=7-(y-15)
@@ -97,11 +100,34 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
         }
     }
     for(int y=20;y<=24;y++) put(20,y,20,y==24?7:5)
-    put(17,5,24,8);put(23,5,24,8)
+    // Temple columns, illuminated altar, archive alcoves and treasury.
+    for(int x : [15,25]) for(int z : [16,20,24]) {
+        put(x,5,z,13)
+        for(int y=6;y<=11;y++) put(x,y,z,16)
+        put(x,12,z,15);put(x,13,z,7)
+    }
+    for(int x=17;x<=23;x++) for(int z=24;z<=26;z++) put(x,5,z,13)
+    for(int x=18;x<=22;x++) put(x,6,26,15)
+    put(20,7,26,5);put(20,8,26,7)
+    put(17,6,24,8);put(23,6,24,8);put(20,6,25,21)
+    for(int z=17;z<=22;z++) {
+        put(14,5,z,20);put(26,5,z,20)
+        if(z%2==0){put(14,6,z,20);put(26,6,z,20)}
+    }
+    for(int x : [17,23]) {
+        for(int y=4;y<=9;y++) put(x,y,2,16)
+        put(x,10,2,15);put(x,11,2,7)
+    }
     for(int x : [10,30]) for(int z : [10,30]) {put(x,4,z,6);put(x,5,z,3);put(x,6,z,7)}
-    for(int x=18;x<=22;x++) for(int z=0;z<=2;z++) for(int y=0;y<=z;y++) put(x,y,z,1)
+    for(int x=18;x<=22;x++) for(int z=0;z<=2;z++) { for(int y=0;y<=z;y++) put(x,y,z,1); put(x,z+1,z,18) }
     // Named anchor places the center of the temple at the candidate surface, not a random corner.
     put(20,4,20,12)
+    // Validate the actual generated layout before packaging it.
+    def getCell={ int x,int y,int z -> cells[(y*41+z)*41+x] }
+    for(int cx : [6,34]) for(int cz : [6,34]) for(int y=5;y<=24;y++) {
+        assert getCell(cx+3,y,cz+3)==11
+        assert getCell(cx+3,y,cz+4)==16
+    }
     def target=new File(root,'data/mega_end/structure/forgotten_citadel.nbt')
     target.parentFile.mkdirs()
     new DataOutputStream(new java.util.zip.GZIPOutputStream(new FileOutputStream(target))).withCloseable { out ->
@@ -115,6 +141,9 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
             namedString('Name',name)
             if(name=='minecraft:jigsaw') {
                 out.writeByte(10);out.writeUTF('Properties');namedString('orientation','down_south');out.writeByte(0)
+            }
+            if(name=='minecraft:purpur_stairs') {
+                out.writeByte(10);out.writeUTF('Properties');namedString('facing','south');namedString('half','bottom');namedString('shape','straight');namedString('waterlogged','false');out.writeByte(0)
             }
             if(name=='minecraft:ladder') {
                 out.writeByte(10);out.writeUTF('Properties');namedString('facing','north');namedString('waterlogged','false');out.writeByte(0)

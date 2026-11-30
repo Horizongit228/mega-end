@@ -1,6 +1,8 @@
 package io.github.horizongit228.megaend.mixin;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.ServerWorldAccess;
@@ -17,6 +19,9 @@ public abstract class EndSpikeMixin {
                                    EndSpikeFeature.Spike spike, CallbackInfo ci) {
         int cx = spike.getCenterX(), cz = spike.getCenterZ(), r = spike.getRadius(), top = spike.getHeight();
         BlockPos.Mutable pos = new BlockPos.Mutable();
+        Block smooth = Registries.BLOCK.get(Identifier.of("mega_end", "polished_end_stone"));
+        Block pillar = Registries.BLOCK.get(Identifier.of("mega_end", "end_stone_pillar"));
+        Block carved = Registries.BLOCK.get(Identifier.of("mega_end", "chiseled_end_stone"));
         for (int y = Math.max(40, world.getBottomY()); y < top; y++) {
             for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
                 int dist = dx*dx + dz*dz;
@@ -30,10 +35,16 @@ public abstract class EndSpikeMixin {
                 if (!surface) continue;
                 int fromTop = top-y;
                 Block material = null;
-                if (fromTop <= 2 || fromTop == 6 || y % 16 == 0) material = Blocks.POLISHED_BLACKSTONE_BRICKS;
-                else if (fromTop == 3 || y % 16 == 1) material = Blocks.PURPUR_BLOCK;
-                else if ((dx == 0 || dz == 0) && y % 5 == 0) material = Blocks.CRYING_OBSIDIAN;
-                else if (dx == 0 || dz == 0) material = Blocks.PURPUR_PILLAR;
+                boolean rib = Math.abs(dx) <= 1 || Math.abs(dz) <= 1;
+                int band = fromTop % 18;
+                if (fromTop <= 2) material = smooth;
+                else if (fromTop == 3 || fromTop == 7) material = carved;
+                else if (fromTop <= 6) material = Blocks.CRYING_OBSIDIAN;
+                else if (band == 0 || band == 3) material = smooth;
+                else if (band == 1 || band == 2) material = rib ? carved : Blocks.CRYING_OBSIDIAN;
+                else if (rib && band == 9) material = Blocks.CRYING_OBSIDIAN;
+                else if (rib) material = pillar;
+                else if (Math.abs(dx) == Math.abs(dz) && band >= 7 && band <= 11) material = Blocks.CRYING_OBSIDIAN;
                 if (material != null) world.setBlockState(pos, material.getDefaultState(), Block.NOTIFY_LISTENERS);
             }
         }
