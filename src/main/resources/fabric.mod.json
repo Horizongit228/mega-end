@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "mega_end",
+  "version": "0.1.0",
+  "name": "Mega End",
+  "description": "An expansion of the End dimension.",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.horizongit228.megaend.MegaEnd"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

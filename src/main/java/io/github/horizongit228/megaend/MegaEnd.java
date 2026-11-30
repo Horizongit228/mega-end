@@ -1,0 +1,56 @@
+package io.github.horizongit228.megaend;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.biome.v1.TheEndBiomes;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroups;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.BiomeKeys;
+import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.feature.PlacedFeature;
+
+public final class MegaEnd implements ModInitializer {
+    public static final String MOD_ID = "mega_end";
+    public static final RegistryKey<Biome> CHORUS_FOREST =
+            RegistryKey.of(RegistryKeys.BIOME, id("chorus_forest"));
+    public static final RegistryKey<PlacedFeature> ENDERITE_ORE_FEATURE =
+            RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("enderite_ore"));
+    public static final Block ENDERITE_ORE = new Block(
+            AbstractBlock.Settings.copy(Blocks.END_STONE).strength(3.0f, 9.0f).requiresTool());
+    public static final Item ENDERITE_CRYSTAL = new Item(new Item.Settings());
+
+    private static Identifier id(String path) {
+        return Identifier.of(MOD_ID, path);
+    }
+
+    @Override
+    public void onInitialize() {
+        Registry.register(Registries.BLOCK, id("enderite_ore"), ENDERITE_ORE);
+        Registry.register(Registries.ITEM, id("enderite_ore"),
+                new BlockItem(ENDERITE_ORE, new Item.Settings()));
+        Registry.register(Registries.ITEM, id("enderite_crystal"), ENDERITE_CRYSTAL);
+
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL)
+                .register(entries -> entries.add(ENDERITE_ORE));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS)
+                .register(entries -> entries.add(ENDERITE_CRYSTAL));
+
+        TheEndBiomes.addHighlandsBiome(CHORUS_FOREST, 0.8);
+        BiomeModifications.addFeature(
+                BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS,
+                        BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS, CHORUS_FOREST),
+                GenerationStep.Feature.UNDERGROUND_ORES, ENDERITE_ORE_FEATURE);
+    }
+}
