@@ -11,19 +11,21 @@ ext.generateEndStone = { File root, java.util.zip.ZipFile vanilla ->
         target.parentFile.mkdirs()
         javax.imageio.ImageIO.write(image,'png',target)
     }
-    int cream=rgb(222,221,183), highlight=rgb(244,239,205), shadow=rgb(130,131,99), deep=rgb(88,91,71)
+    int cream=rgb(218,218,180), highlight=rgb(235,233,200), shadow=rgb(164,165,129), deep=rgb(112,114,86)
     int tile=rgb(179,183,143), tileLight=rgb(211,214,178), violet=rgb(111,82,140), violetLight=rgb(160,129,184)
     def cracks=[[5,0],[5,1],[6,2],[6,3],[7,4],[8,5],[8,6],[9,7],[9,8],[8,9],[7,10],[7,11],[6,12],[6,13],[5,14],[5,15],[10,7],[11,7],[12,8],[13,9],[14,9],[15,10]]
     ['polished_end_stone','end_stone_tiles','chiseled_end_stone','cracked_end_stone_bricks','end_stone_pillar','end_stone_pillar_top'].each { name ->
         def out=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
         for(int y=0;y<16;y++) for(int x=0;x<16;x++){
-            int grain=((x*17+y*23+x*y*3)%7)-3
+            int grain=((x*17+y*23+x*y*3)%9)-4
             int p=shade(cream,grain)
             if(name=='polished_end_stone') {
+                int cloud=((x.intdiv(3)*7+y.intdiv(4)*11)%9)-4
+                p=shade(cream,grain+cloud+4-y.intdiv(3))
                 if(x==0||y==0) p=highlight
-                if(x==1||y==1) p=shade(cream,14)
-                if(x==14||y==14) p=shadow
-                if(x==15||y==15) p=deep
+                if(x==1||y==1) p=shade(cream,9)
+                if(x==14||y==14) p=shade(cream,-16)
+                if(x==15||y==15) p=shadow
             }
             if(name=='end_stone_tiles') {
                 int xx=x%8, yy=y%8
@@ -45,21 +47,20 @@ ext.generateEndStone = { File root, java.util.zip.ZipFile vanilla ->
             }
             if(name=='cracked_end_stone_bricks') {
                 p=bricks.getRGB(x,y)
-                if(cracks.contains([x,y])) p=shade(p,-83)
-                else if(cracks.contains([x-1,y])) p=shade(p,19)
-                else if(cracks.contains([x+1,y])) p=shade(p,-21)
+                if(cracks.contains([x,y])) p=shade(p,-52)
+                else if(cracks.contains([x-1,y])) p=shade(p,11)
+                else if(cracks.contains([x+1,y])) p=shade(p,-12)
             }
             if(name=='end_stone_pillar') {
-                int flute=x%4
-                p=flute==0?deep:flute==1?highlight:flute==2?shade(cream,grain):shadow
-                if(y==0||y==15) p=deep
-                else if(y==1||y==14) p=highlight
-                else if(y==2||y==13) p=shade(cream,-16)
+                int flute=x%8
+                p=flute==0?shadow:flute==1?shade(cream,-18):flute==2?shade(cream,5):flute==3?highlight:flute==4?shade(cream,10):flute==5?shade(cream,grain):flute==6?shade(cream,-10):shadow
+                if(y==0||y==15) p=shade(cream,-25)
+                else if(y==1||y==14) p=shade(cream,10)
             }
             if(name=='end_stone_pillar_top') {
                 int edge=Math.min(Math.min(x,15-x),Math.min(y,15-y))
                 p=edge==0?deep:edge==1?highlight:edge==2?shadow:shade(cream,grain)
-                if(edge==4) p=shadow
+                if(edge==4) p=shade(cream,-16)
                 if(edge>=5) p=shade(cream,12)
             }
             out.setRGB(x,y,p)

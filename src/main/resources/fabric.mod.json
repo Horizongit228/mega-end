@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "mega_end",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "name": "Mega End",
   "description": "An expansion of the End dimension.",
   "environment": "*",

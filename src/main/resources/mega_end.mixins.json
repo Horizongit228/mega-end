@@ -3,7 +3,8 @@
   "package": "io.github.horizongit228.megaend.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "EndSpikeMixin"
+    "EndSpikeMixin",
+    "CitadelTerrainMixin"
   ],
   "injectors": {
     "defaultRequire": 1

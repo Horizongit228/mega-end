@@ -60,27 +60,35 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
     def put={ int x,int y,int z,int state -> if(x>=0&&x<41&&z>=0&&z<41&&y>=0&&y<27) cells[(y*41+z)*41+x]=state }
     for(int x=2;x<39;x++) for(int z=2;z<39;z++) {
         put(x,3,z, (Math.abs(x-20)<=1||Math.abs(z-20)<=1)?14:((x+z)%8==0?13:1))
-        if(x==2||x==38||z==2||z==38) for(int y=0;y<3;y++) put(x,y,z,4)
+        for(int y=0;y<3;y++) put(x,y,z, (x==2||x==38||z==2||z==38)&&y==2?6:9)
         for(int y=4;y<12;y++) put(x,y,z,0)
         if(x==2||x==38||z==2||z==38) {
             boolean gate=z==2&&Math.abs(x-20)<=2
-            for(int y=4;y<12;y++) if(!gate||y>=10) put(x,y,z,y==4||y==10?6:(y==5?13:(y==11?15:((x+z)%7==0?16:1))))
-            if((x+z)%3!=0) put(x,12,z,2)
+            for(int y=4;y<12;y++) if(!gate||y>=10) put(x,y,z,y==4||y==10?6:(y==5?13:(y==11&&((x+z)%4==0)?15:((x+z)%9==0?16:1))))
+            if((x+z)%3==0) put(x,12,z,2)
         }
     }
     for(int cx : [6,34]) for(int cz : [6,34]) {
         for(int y=0;y<24;y++) for(int dx=-4;dx<=4;dx++) for(int dz=-4;dz<=4;dz++) {
             int x=cx+dx,z=cz+dz
             boolean wall=Math.abs(dx)==4||Math.abs(dz)==4
-            if(y<4) put(x,y,z,4)
+            if(y<4) put(x,y,z,y==3?6:9)
             else if(wall) {
                 boolean doorway=y<=7&&((dz==4&&cz==6)||(dz==-4&&cz==34))&&Math.abs(dx)<=1
-                boolean slit=(y==10||y==11||y==17||y==18)&&(dx==0||dz==0)
-                put(x,y,z,doorway?0:slit?19:(y%6==0?13:(Math.abs(dx)==4&&Math.abs(dz)==4?16:(y%7==0?17:1))))
+                boolean slit=((y>=8&&y<=11)||(y>=17&&y<=20))&&(Math.abs(dx)==4?Math.abs(dz)<=1:Math.abs(dx)<=1)
+                put(x,y,z,doorway?0:slit?19:((y==6||y==15||y==22)?13:(Math.abs(dx)==4&&Math.abs(dz)==4?(y==5||y==14||y==21?15:16):((x*31+y*17+z*13)%37==0?17:1))))
             } else put(x,y,z,y==4||y==15||y==23?10:0)
         }
         for(int dx=-4;dx<=4;dx++) for(int dz=-4;dz<=4;dz++)
-            if(Math.abs(dx)==4||Math.abs(dz)==4) { put(cx+dx,24,cz+dz,6); if((dx+dz)%2==0) put(cx+dx,25,cz+dz,2) }
+            if(Math.abs(dx)==4||Math.abs(dz)==4) { put(cx+dx,24,cz+dz,6); if((Math.abs(dx)==4&&Math.abs(dz)==4)||(dx+dz)%3==0) {put(cx+dx,25,cz+dz,2);put(cx+dx,26,cz+dz,13)} }
+        // Projected buttresses and cornices break up the flat tower facades.
+        for (int side : [-1,1]) for (int y=4;y<=23;y++) {
+            int trim=(y==4||y==6||y==14||y==22||y==23)?13:16
+            put(cx+side*5,y,cz-2,trim)
+            put(cx+side*5,y,cz+2,trim)
+            put(cx-2,y,cz+side*5,trim)
+            put(cx+2,y,cz+side*5,trim)
+        }
         // Offset from the doorway and window; solid backing at every height.
         for(int y=5;y<=24;y++) {
             put(cx+3,y,cz+4,16)
@@ -119,7 +127,7 @@ ext.generateEndContent = { File root, java.util.zip.ZipFile vanilla ->
         put(x,10,2,15);put(x,11,2,7)
     }
     for(int x : [10,30]) for(int z : [10,30]) {put(x,4,z,6);put(x,5,z,3);put(x,6,z,7)}
-    for(int x=18;x<=22;x++) for(int z=0;z<=2;z++) { for(int y=0;y<=z;y++) put(x,y,z,1); put(x,z+1,z,18) }
+    for(int x=18;x<=22;x++) for(int z=0;z<=2;z++) { for(int y=0;y<=z;y++) put(x,y,z,9); put(x,z+1,z,18) }
     // Named anchor places the center of the temple at the candidate surface, not a random corner.
     put(20,4,20,12)
     // Validate the actual generated layout before packaging it.
