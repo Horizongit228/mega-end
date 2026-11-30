@@ -123,7 +123,7 @@ public final class PrimordialGear {
         item("gilded_primordial_bone",new BlockItem(GILDED_PRIMORDIAL_BONE,settings()));
         Block PRIMORDIAL_ALTAR=Registry.register(Registries.BLOCK,id("primordial_altar"),new Block(AbstractBlock.Settings.copy(Blocks.END_STONE).strength(4,12).requiresTool().luminance(s->15)));
         item("primordial_altar",new BlockItem(PRIMORDIAL_ALTAR,settings()));
-        Block PRIMORDIAL_TROPHY=Registry.register(Registries.BLOCK,id("primordial_trophy"),new Block(AbstractBlock.Settings.copy(Blocks.END_STONE).strength(4,12).requiresTool().luminance(s->5)));
+        Block PRIMORDIAL_TROPHY=Registry.register(Registries.BLOCK,id("primordial_trophy"),new PrimordialTrophyBlock(AbstractBlock.Settings.copy(Blocks.END_STONE).strength(4,12).requiresTool().nonOpaque().luminance(s->5)));
         item("primordial_trophy",new BlockItem(PRIMORDIAL_TROPHY,settings()));
     }
     private static void mineArea(ItemStack stack,World world,BlockState initial,BlockPos pos,LivingEntity miner,TagKey<Block> tag){

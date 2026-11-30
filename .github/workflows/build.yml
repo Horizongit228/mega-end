@@ -23,7 +23,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile('build/libs/mega-end-1.2.0.jar') as jar:
+          with zipfile.ZipFile('build/libs/mega-end-1.2.1.jar') as jar:
               required = ['data/mega_end/structure/forgotten_citadel.nbt',
                           'data/mega_end/worldgen/structure/forgotten_citadel.json',
                           'data/mega_end/worldgen/structure_set/forgotten_citadel.json',
@@ -78,11 +78,26 @@ jobs:
               assert 'assets/mega_end/textures/entity/primordial_dragon_awakened.png' in jar.namelist()
               assert 'assets/mega_end/textures/item/primordial_shield_face.png' in jar.namelist()
               assert any(n.endswith('/PrimordialGear.class') for n in jar.namelist())
-              print('Verified primordial gear, relics and three boss textures')
+              import struct, json, hashlib
+              sky = jar.read('assets/mega_end/textures/environment/end_panorama.png')
+              assert struct.unpack('>II', sky[16:24]) == (1536,768)
+              assert any(n.endswith('/EndSkyMixin.class') for n in jar.namelist())
+              assert any(n.endswith('/PrimordialTrophyBlock.class') for n in jar.namelist())
+              trophy = json.loads(jar.read('assets/mega_end/models/block/primordial_trophy.json'))
+              assert len(trophy['elements']) == 12
+              assert all('cullface' not in face for part in trophy['elements'] for face in part['faces'].values())
+              for gem in ['azure','crimson']:
+                  for texture in [gem+'_crystal',gem+'_crystal_top',gem+'_lamp',gem+'_mosaic']:
+                      assert 'assets/mega_end/textures/block/'+texture+'.png' in jar.namelist()
+              for crystal in ['enderite_crystal','azure_shard','crimson_shard','wind_crystal','chorus_gem','primordial_shard','primordial_core']:
+                  assert 'assets/mega_end/textures/item/'+crystal+'.png' in jar.namelist()
+              phases = [jar.read('assets/mega_end/textures/entity/primordial_dragon'+suffix+'.png') for suffix in ['', '_awakened', '_rage']]
+              assert len({hashlib.sha256(p).digest() for p in phases}) == 3
+              print('Verified trophy geometry, sky panorama, crystals and boss palettes')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mega-end-1.2.0
+          name: mega-end-1.2.1
           path: |
-            build/libs/mega-end-1.2.0.jar
+            build/libs/mega-end-1.2.1.jar
           if-no-files-found: error

@@ -29,7 +29,7 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
         super(context,new DragonModel(context.getPart(primordial?PRIMAL_LAYER:LAYER)),primordial?3.0f:2.0f);
     }
     @Override public Identifier getTexture(DragonFatherEntity entity) { return entity.isPrimordial()?(entity.getHealth()<=entity.getMaxHealth()/3?PRIMAL_RAGE:entity.getHealth()<=entity.getMaxHealth()*2/3?PRIMAL_AWAKENED:PRIMAL):entity.getHealth()<=300 ? RAGE : TEXTURE; }
-    @Override protected void scale(DragonFatherEntity entity,MatrixStack matrices,float tickDelta) { float scale=entity.isPrimordial()?2.25f:1.65f;matrices.scale(scale,scale,scale); }
+    @Override protected void scale(DragonFatherEntity entity,MatrixStack matrices,float tickDelta) { float scale=entity.isPrimordial()?2.40f:1.65f;matrices.scale(scale,scale,scale); }
 
     public static final class DragonModel extends SinglePartEntityModel<DragonFatherEntity> {
         private final ModelPart root, left, right, leftTip, rightTip, neck, head, tail, tailMid, tailTip, jaw, neckBase, tailEnd;
@@ -129,6 +129,26 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
                     wing.addChild("secondary",ModelPartBuilder.create().uv(410,300).cuboid(s>0?0:-16,0,0,16,1,16).uv(410,340).cuboid(s>0?0:-18,-1,0,18,2,2),ModelTransform.pivot(s*12,0,22));
                     head.addChild("cheek_"+s,ModelPartBuilder.create().uv(410,365).cuboid(s>0?0:-5,-2,-8,5,4,9),ModelTransform.pivot(s*6,1,-1));
                 }
+                // A second pair of independently animated wings changes the silhouette,
+                // plus a broken floating crown and a luminous chest core.
+                for(int side:new int[]{-1,1}){
+                    ModelPartData rear=root.addChild("rear_wing_"+side,ModelPartBuilder.create()
+                        .uv(0,448).cuboid(side>0?0:-27,-1,-3,27,3,5)
+                        .uv(65,448).cuboid(side>0?0:-26,1,2,26,1,19)
+                        .uv(0,448).cuboid(side>0?0:-27,-1,18,27,2,2),ModelTransform.pivot(side*10,-1,11));
+                    rear.addChild("tip",ModelPartBuilder.create()
+                        .uv(0,480).cuboid(side>0?0:-18,-1,-2,18,2,3)
+                        .uv(52,480).cuboid(side>0?0:-17,1,1,17,1,11),ModelTransform.pivot(side*26,0,0));
+                    head.addChild("brow_"+side,ModelPartBuilder.create()
+                        .uv(140,448).cuboid(side>0?0:-8,-2,-4,8,3,5),ModelTransform.pivot(side*1,-5,-11));
+                }
+                ModelPartData halo=root.addChild("halo",ModelPartBuilder.create(),ModelTransform.pivot(0,-29,-6));
+                for(int i=0;i<8;i++){
+                    double angle=i*Math.PI/4;
+                    ModelPartData segment=halo.addChild("segment_"+i,ModelPartBuilder.create()
+                        .uv(185,448).cuboid(-2,-2,-6,4,4,12),ModelTransform.of((float)(18*Math.cos(angle)),0,(float)(18*Math.sin(angle)),0,(float)-angle,0));
+                }
+                root.addChild("heart_core",ModelPartBuilder.create().uv(230,448).cuboid(-4,-4,-3,8,8,6),ModelTransform.pivot(0,3,-19));
                 root.addChild("spine_crown",ModelPartBuilder.create().uv(410,80).cuboid(-3,-22,-9,6,14,9)
                     .uv(410,110).cuboid(-2,-18,2,4,10,7),ModelTransform.pivot(0,0,0));
             }
@@ -173,6 +193,21 @@ public final class DragonFatherRenderer extends MobEntityRenderer<DragonFatherEn
             root.roll+=MathHelper.clamp(entity.getVelocity().length()>0.05?MathHelper.sin(t*0.4f)*0.12f:0,-0.2f,0.2f);
             if(entity.isPrimordial()){
                 float phase=1-entity.getHealth()/entity.getMaxHealth();
+                ModelPart halo=root.getChild("halo");
+                halo.yaw=animationProgress*(0.012f+phase*0.022f);
+                halo.pitch=0.15f+MathHelper.sin(t*0.4f)*0.12f;
+                halo.pivotY=-29+MathHelper.sin(t)*1.3f;
+                for(int i=0;i<8;i++){ModelPart segment=halo.getChild("segment_"+i);segment.roll=MathHelper.sin(t+i*0.7f)*0.16f+pulse*0.3f;}
+                ModelPart heart=root.getChild("heart_core");
+                float beat=1+MathHelper.sin(t*2)*0.08f+charge*0.25f+pulse*0.28f;
+                heart.xScale=beat;heart.yScale=beat;heart.zScale=beat;
+                for(int side:new int[]{-1,1}){
+                    ModelPart rear=root.getChild("rear_wing_"+side);
+                    rear.roll=side*(MathHelper.cos(t-1.2f)*0.53f+pulse*0.23f);
+                    rear.yaw=side*(0.18f+dive*0.65f);
+                    rear.getChild("tip").roll=side*MathHelper.cos(t-1.8f)*0.38f;
+                    head.getChild("brow_"+side).roll=side*(charge*0.12f+phase*0.08f);
+                }
                 tailEnd.getChild("stinger").yaw=MathHelper.sin(animationProgress*0.12f-2.8f)*0.40f;
                 tailEnd.getChild("stinger").pitch=MathHelper.cos(t-2.1f)*0.22f;
                 neck.getChild("gorget").pitch=-charge*0.20f+MathHelper.sin(t)*0.05f;

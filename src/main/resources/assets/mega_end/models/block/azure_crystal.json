@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "mega_end:block/azure_crystal"
+    "side": "mega_end:block/azure_crystal",
+    "end": "mega_end:block/azure_crystal_top"
   }
 }

@@ -1,7 +1,7 @@
 plugins {
     id 'fabric-loom' version '1.7.4'
 }
-version = '1.2.0'
+version = '1.2.1'
 group = 'io.github.horizongit228'
 base { archivesName = 'mega-end' }
 repositories {
@@ -36,6 +36,7 @@ tasks.register('generateTextures') {
     inputs.file('gradle/dragon-expansion.gradle')
     inputs.file('gradle/primordial.gradle')
     inputs.file('gradle/primordial-gear.gradle')
+    inputs.file('gradle/visual-overhaul.gradle')
     outputs.dir(textureDir)
     doLast {
         def root = textureDir.get().asFile
@@ -117,6 +118,7 @@ tasks.register('generateTextures') {
             project.ext.generateDragonExpansion(root, vanilla)
             project.ext.generatePrimordial(root, vanilla)
             project.ext.generatePrimordialGear(root, vanilla)
+            project.ext.generateVisualOverhaul(root, vanilla)
         } finally {
             vanilla.close()
         }
@@ -143,3 +145,5 @@ apply from: 'gradle/dragon-expansion.gradle'
 apply from: 'gradle/primordial.gradle'
 
 apply from: 'gradle/primordial-gear.gradle'
+
+apply from: 'gradle/visual-overhaul.gradle'
