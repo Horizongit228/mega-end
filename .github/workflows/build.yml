@@ -23,7 +23,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile('build/libs/mega-end-0.6.1.jar') as jar:
+          with zipfile.ZipFile('build/libs/mega-end-0.7.0.jar') as jar:
               required = ['data/mega_end/structure/forgotten_citadel.nbt',
                           'data/mega_end/worldgen/structure/forgotten_citadel.json',
                           'data/mega_end/worldgen/structure_set/forgotten_citadel.json',
@@ -33,7 +33,9 @@ jobs:
                           'assets/mega_end/textures/block/end_ladder.png',
                           'assets/mega_end/textures/block/end_ether_still.png',
                           'assets/mega_end/textures/block/void_fluid_flow.png.mcmeta',
-                          'data/mega_end/worldgen/placed_feature/ether_spring.json']
+                          'data/mega_end/worldgen/placed_feature/ether_spring.json',
+                          'assets/mega_end/textures/entity/dragon_father.png',
+                          'data/mega_end/loot_table/entities/dragon_father.json']
               for file in required:
                   assert file in jar.namelist(), file
               import gzip
@@ -47,7 +49,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mega-end-0.6.1
+          name: mega-end-0.7.0
           path: |
-            build/libs/mega-end-0.6.1.jar
+            build/libs/mega-end-0.7.0.jar
           if-no-files-found: error

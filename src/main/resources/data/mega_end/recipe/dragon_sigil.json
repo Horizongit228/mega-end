@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CEC",
+    "EDE",
+    "CEC"
+  ],
+  "key": {
+    "C": {
+      "item": "mega_end:enderite_crystal"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "D": {
+      "item": "minecraft:dragon_breath"
+    }
+  },
+  "result": {
+    "id": "mega_end:dragon_sigil",
+    "count": 1
+  }
+}

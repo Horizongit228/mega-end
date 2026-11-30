@@ -1,0 +1,36 @@
+// Pixel art for the bespoke dragon model and its ritual items.
+ext.generateDragonBoss = { File root ->
+    def save={ String name, image ->
+        def output=new File(root,'assets/mega_end/textures/'+name+'.png')
+        output.parentFile.mkdirs()
+        javax.imageio.ImageIO.write(image,'png',output)
+    }
+    def rgb={ int r,int g,int b -> (0xff000000 as int)|(r<<16)|(g<<8)|b }
+    def texture=new java.awt.image.BufferedImage(256,256,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+    for(int y=0;y<256;y++) for(int x=0;x<256;x++){
+        int grain=((x*13+y*7+x*y*3)%13)-6
+        boolean membrane=x<104&&((y>=110&&y<132)||(y>=155&&y<175))
+        boolean horns=x>=160&&x<190&&y<24
+        boolean eyes=x>=192&&x<204&&y<10
+        int v=((x%6==0||y%5==0)?-7:0)+grain
+        int color=membrane?rgb(112+v,45+v,125+v):horns?rgb(188+grain,153+grain,105+grain):eyes?rgb(255,123,238):rgb(44+v,28+v,58+v)
+        texture.setRGB(x,y,color)
+    }
+    save('entity/dragon_father',texture)
+    ['dragon_sigil','ancient_dragon_heart'].each { name ->
+        def image=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<16;y++) for(int x=0;x<16;x++){
+            int dx=Math.abs(2*x-15),dy=Math.abs(2*y-15)
+            if(name=='dragon_sigil'){
+                if(dx+dy<=20&&dx<=13&&dy<=13){
+                    int color=(dx+dy>=17)?rgb(45,28,66):(dx+dy>=13)?rgb(188,152,91):(dx+dy<=6)?rgb(225,118,249):rgb(104,62,151)
+                    image.setRGB(x,y,color)
+                }
+            }else{
+                boolean shape=(y>=2&&y<=6&&((x>=2&&x<=6)||(x>=9&&x<=13)))||(y>=6&&y<=13&&dx<=2*(14-y))
+                if(shape)image.setRGB(x,y,dx>8||y==13?rgb(64,20,77):rgb(177+(y%3)*15,36+(x%3)*13,118+(x%4)*19))
+            }
+        }
+        save('item/'+name,image)
+    }
+}

@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.minecraft.util.Identifier;
 public final class MegaEndClient implements ClientModInitializer {
     public void onInitializeClient() {
+        DragonFatherRenderer.register();
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), EndWood.SAPLING, EndWood.DOOR, EndWood.TRAPDOOR, EndWood.LADDER);
         BlockRenderLayerMap.INSTANCE.putBlock(EndWood.LEAVES, RenderLayer.getCutoutMipped());
         FluidRenderHandlerRegistry.INSTANCE.register(EndFluids.ETHER, EndFluids.FLOWING_ETHER,

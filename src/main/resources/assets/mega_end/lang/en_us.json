@@ -54,5 +54,13 @@
   "block.mega_end.end_ether": "End Ether",
   "item.mega_end.end_ether_bucket": "End Ether Bucket",
   "block.mega_end.void_fluid": "Void Fluid",
-  "item.mega_end.void_fluid_bucket": "Void Fluid Bucket"
+  "item.mega_end.void_fluid_bucket": "Void Fluid Bucket",
+  "entity.mega_end.dragon_father": "Ancient Dragon Father",
+  "item.mega_end.dragon_sigil": "Dragon Sigil",
+  "item.mega_end.ancient_dragon_heart": "Ancient Dragon Heart",
+  "message.mega_end.sigil_end": "The sigil only works in the End.",
+  "message.mega_end.sigil_defeat": "Defeat the Ender Dragon first.",
+  "message.mega_end.sigil_ground": "Use the sigil on End Stone.",
+  "message.mega_end.sigil_active": "A Dragon Father is already nearby.",
+  "message.mega_end.sigil_space": "Not enough space to summon the dragon."
 }

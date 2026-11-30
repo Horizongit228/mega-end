@@ -54,5 +54,13 @@
   "block.mega_end.end_ether": "Эндовый эфир",
   "item.mega_end.end_ether_bucket": "Ведро эндового эфира",
   "block.mega_end.void_fluid": "Жидкость Бездны",
-  "item.mega_end.void_fluid_bucket": "Ведро жидкости Бездны"
+  "item.mega_end.void_fluid_bucket": "Ведро жидкости Бездны",
+  "entity.mega_end.dragon_father": "Отец драконов",
+  "item.mega_end.dragon_sigil": "Печать дракона",
+  "item.mega_end.ancient_dragon_heart": "Сердце древнего дракона",
+  "message.mega_end.sigil_end": "Печать работает только в Энде.",
+  "message.mega_end.sigil_defeat": "Сначала победи дракона Энда.",
+  "message.mega_end.sigil_ground": "Используй печать на эндерняке.",
+  "message.mega_end.sigil_active": "Отец драконов уже рядом.",
+  "message.mega_end.sigil_space": "Недостаточно места для призыва."
 }

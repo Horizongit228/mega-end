@@ -1,0 +1,128 @@
+package io.github.horizongit228.megaend;
+
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.boss.BossBar;
+import net.minecraft.entity.boss.ServerBossBar;
+import net.minecraft.entity.mob.FlyingEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.DragonFireballEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+import net.minecraft.world.Heightmap;
+
+public final class DragonFatherEntity extends FlyingEntity {
+    private final ServerBossBar bossBar = new ServerBossBar(Text.translatable("entity.mega_end.dragon_father"), BossBar.Color.PURPLE, BossBar.Style.PROGRESS);
+    private BlockPos arena;
+    private int attackClock;
+    public DragonFatherEntity(EntityType<? extends DragonFatherEntity> type, World world) {
+        super(type, world);
+        setNoGravity(true);
+        setPersistent();
+        experiencePoints = 500;
+    }
+    public static DefaultAttributeContainer.Builder createAttributes() {
+        return MobEntity.createMobAttributes()
+            .add(EntityAttributes.GENERIC_MAX_HEALTH, 600)
+            .add(EntityAttributes.GENERIC_ARMOR, 10)
+            .add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 3)
+            .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1)
+            .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 96)
+            .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.30);
+    }
+    @Override public void onStartedTrackingBy(ServerPlayerEntity player) {
+        super.onStartedTrackingBy(player);
+        bossBar.addPlayer(player);
+    }
+    @Override public void onStoppedTrackingBy(ServerPlayerEntity player) {
+        super.onStoppedTrackingBy(player);
+        bossBar.removePlayer(player);
+    }
+    @Override public void tick() {
+        super.tick();
+        if (!(getWorld() instanceof ServerWorld world) || !isAlive()) return;
+        if (arena == null) arena = getBlockPos();
+        bossBar.setPercent(getHealth()/getMaxHealth());
+        boolean enraged = getHealth() <= getMaxHealth()/2;
+        bossBar.setColor(enraged ? BossBar.Color.RED : BossBar.Color.PURPLE);
+        PlayerEntity target = null;
+        double best = 96*96;
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            double dist = squaredDistanceTo(player);
+            if (player.isAlive() && !player.isCreative() && !player.isSpectator()
+                && player.squaredDistanceTo(arena.getX()+0.5, arena.getY(), arena.getZ()+0.5) <= 96*96 && dist < best) {
+                best=dist; target=player;
+            }
+        }
+        attackClock++;
+        double angle = age * (enraged ? 0.045 : 0.032);
+        int cycle = attackClock % 160;
+        boolean swoop = target != null && cycle >= 100 && cycle < 145;
+        double cx = target == null ? arena.getX()+0.5 : target.getX();
+        double cz = target == null ? arena.getZ()+0.5 : target.getZ();
+        double radius = target == null ? 8 : enraged ? 11 : 15;
+        double x = swoop ? cx : cx+Math.cos(angle)*radius;
+        double z = swoop ? cz : cz+Math.sin(angle)*radius;
+        int ground = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MathHelper.floor(x), MathHelper.floor(z));
+        double surface = Math.max(ground, arena.getY()-5);
+        double y = swoop ? Math.max(surface+0.5,target.getY()+0.4) : Math.max(surface+6,target == null ? arena.getY()+6 : target.getY()+7);
+        Vec3d delta = new Vec3d(x-getX(), y-getY(), z-getZ());
+        double speed = swoop ? 0.75 : enraged ? 0.52 : 0.36;
+        Vec3d desired = delta.lengthSquared() < 0.6 ? Vec3d.ZERO : delta.normalize().multiply(speed);
+        setVelocity(getVelocity().multiply(0.82).add(desired.multiply(0.18)));
+        if (horizontalCollision) setVelocity(getVelocity().add(0,0.22,0));
+        Vec3d motion=getVelocity();
+        if (motion.horizontalLengthSquared()>0.002) {
+            float yaw=(float)(MathHelper.atan2(motion.z,motion.x)*180/Math.PI)-90;
+            setYaw(yaw); bodyYaw=yaw; headYaw=yaw;
+        }
+        if (target == null) return;
+        int interval = enraged ? 48 : 80;
+        if (attackClock % interval == interval-12) {
+            world.spawnParticles(ParticleTypes.DRAGON_BREATH,getX(),getY()+1.6,getZ(),24,1,0.6,1,0.04);
+            playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 3.0f, 0.65f);
+        }
+        if (attackClock % interval == 0 && best < 48*48 && canSee(target)) {
+            Vec3d from = getPos().add(0,1.5,0);
+            Vec3d direction = target.getEyePos().subtract(from).normalize();
+            Vec3d launch = from.add(direction.multiply(3.0));
+            DragonFireballEntity ball = new DragonFireballEntity(world,this,direction);
+            ball.setPosition(launch.x,launch.y,launch.z);
+            world.spawnEntity(ball);
+        }
+        if (swoop && best < 5.5*5.5 && attackClock%20==0) {
+            if (target.damage(world.getDamageSources().mobAttack(this),enraged?20:14)) {
+                Vec3d push=target.getPos().subtract(getPos()).normalize();
+                target.addVelocity(push.x*0.8,0.35,push.z*0.8);
+            }
+        }
+        if (enraged && attackClock%120==0) {
+            world.spawnParticles(ParticleTypes.DRAGON_BREATH,getX(),getY()+1,getZ(),45,2,1,2,0.1);
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                if (player.isAlive()&&!player.isCreative()&&!player.isSpectator()&&squaredDistanceTo(player)<9*9)
+                    player.damage(world.getDamageSources().magic(),12);
+            }
+        }
+    }
+    @Override public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        if(arena!=null) nbt.putLong("Arena",arena.asLong());
+        nbt.putInt("AttackClock",attackClock);
+    }
+    @Override public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        if(nbt.contains("Arena")) arena=BlockPos.fromLong(nbt.getLong("Arena"));
+        attackClock=nbt.getInt("AttackClock");
+        setNoGravity(true);
+    }
+}
