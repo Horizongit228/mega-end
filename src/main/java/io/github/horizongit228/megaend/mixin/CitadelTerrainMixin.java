@@ -19,16 +19,25 @@ public abstract class CitadelTerrainMixin {
     @Inject(method = "getStructurePosition", at = @At("HEAD"), cancellable = true)
     private void megaEnd$requireIsland(Structure.Context context,
             CallbackInfoReturnable<Optional<Structure.StructurePosition>> cir) {
-        if (!startJigsawName.filter(Identifier.of("mega_end", "citadel_anchor")::equals).isPresent()) return;
+        if (startJigsawName.isEmpty()) return;
+        Identifier anchor=startJigsawName.get();
+        if (!anchor.getNamespace().equals("mega_end")) return;
+        String path=anchor.getPath();
+        int radius=switch(path) {
+            case "citadel_anchor" -> 24;
+            case "astral_observatory_anchor", "eclipse_sanctum_anchor", "lost_archive_anchor" -> 12;
+            default -> 0;
+        };
+        if(radius==0) return;
         int x = context.chunkPos().getStartX(), z = context.chunkPos().getStartZ();
         int center = height(context, x, z);
         if (center < 40) { cir.setReturnValue(Optional.empty()); return; }
         // The centered template is 41x41. Include a four-block buffer
         // and reject steep ground and void before the structure start is accepted.
-        for (int dx = -24; dx <= 24; dx += 6) {
-            for (int dz = -24; dz <= 24; dz += 6) {
+        for (int dx = -radius; dx <= radius; dx += 4) {
+            for (int dz = -radius; dz <= radius; dz += 4) {
                 int h = height(context, x + dx, z + dz);
-                if (h < 40 || h < center - 3 || h > center + 5) {
+                if (h < 40 || h < center - 2 || h > center + 5) {
                     cir.setReturnValue(Optional.empty());
                     return;
                 }

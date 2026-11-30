@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mega_end:block/astral_bricks_slab"
+    },
+    "type=top": {
+      "model": "mega_end:block/astral_bricks_slab_top"
+    },
+    "type=double": {
+      "model": "mega_end:block/astral_bricks"
+    }
+  }
+}

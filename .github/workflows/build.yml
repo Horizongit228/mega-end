@@ -23,7 +23,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile('build/libs/mega-end-0.7.0.jar') as jar:
+          with zipfile.ZipFile('build/libs/mega-end-0.8.0.jar') as jar:
               required = ['data/mega_end/structure/forgotten_citadel.nbt',
                           'data/mega_end/worldgen/structure/forgotten_citadel.json',
                           'data/mega_end/worldgen/structure_set/forgotten_citadel.json',
@@ -45,11 +45,16 @@ jobs:
               assert b'minecraft:purpur_stairs' in template
               assert b'mega_end:end_ladder' in template
               assert any(n.endswith('/CitadelTerrainMixin.class') for n in jar.namelist())
-              print('Verified citadel template and new biome assets')
+              assert 'assets/mega_end/textures/entity/dragon_father_rage.png' in jar.namelist()
+              for secret in ['astral_observatory','eclipse_sanctum','lost_archive']:
+                  assert b'mega_end:' + secret.encode() + b'_anchor' in gzip.decompress(jar.read('data/mega_end/structure/'+secret+'.nbt'))
+              for secret in ['astral_fields','eclipse_wastes']:
+                  assert 'data/mega_end/worldgen/biome/'+secret+'.json' in jar.namelist()
+              print('Verified boss textures and discovery content')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mega-end-0.7.0
+          name: mega-end-0.8.0
           path: |
-            build/libs/mega-end-0.7.0.jar
+            build/libs/mega-end-0.8.0.jar
           if-no-files-found: error

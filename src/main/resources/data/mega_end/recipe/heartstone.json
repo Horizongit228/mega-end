@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "S#S",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "mega_end:dragonsteel"
+    },
+    "#": {
+      "item": "mega_end:ancient_seal"
+    }
+  },
+  "result": {
+    "id": "mega_end:heartstone",
+    "count": 1
+  }
+}

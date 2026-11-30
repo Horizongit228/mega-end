@@ -6,17 +6,49 @@ ext.generateDragonBoss = { File root ->
         javax.imageio.ImageIO.write(image,'png',output)
     }
     def rgb={ int r,int g,int b -> (0xff000000 as int)|(r<<16)|(g<<8)|b }
-    def texture=new java.awt.image.BufferedImage(256,256,java.awt.image.BufferedImage.TYPE_INT_ARGB)
-    for(int y=0;y<256;y++) for(int x=0;x<256;x++){
-        int grain=((x*13+y*7+x*y*3)%13)-6
-        boolean membrane=x<104&&((y>=110&&y<132)||(y>=155&&y<175))
-        boolean horns=x>=160&&x<190&&y<24
-        boolean eyes=x>=192&&x<204&&y<10
-        int v=((x%6==0||y%5==0)?-7:0)+grain
-        int color=membrane?rgb(112+v,45+v,125+v):horns?rgb(188+grain,153+grain,105+grain):eyes?rgb(255,123,238):rgb(44+v,28+v,58+v)
-        texture.setRGB(x,y,color)
+    // Each cuboid receives its own UV island. Paint the eyes, belly, horn,
+    // scales and wing membranes in separate areas rather than a noisy blanket.
+    def regions=[
+      [0,0,100,64,'scale'],[0,64,76,45,'belly'],[100,0,70,30,'plate'],[170,0,66,33,'plate'],[250,0,24,18,'horn'],
+      [0,110,60,40,'scale'],[100,110,36,22,'plate'],
+      [0,150,60,28,'scale'],[64,150,46,22,'scale'],[112,150,42,16,'plate'],[160,150,20,16,'horn'],[190,150,20,15,'horn'],[220,150,24,14,'plate'],[250,150,10,6,'eye'],
+      [0,190,62,20,'belly'],[62,190,12,10,'horn'],
+      [0,230,75,12,'plate'],[80,230,108,27,'membrane'],[150,230,64,11,'membrane'],
+      [0,280,60,9,'plate'],[62,280,80,18,'membrane'],[150,280,46,10,'membrane'],[220,280,20,10,'horn'],
+      [0,325,70,35,'scale'],[80,325,26,16,'plate'],[130,325,34,18,'scale'],[180,325,30,16,'scale'],[220,325,38,18,'scale'],[280,325,14,8,'horn'],
+      [0,365,60,29,'scale'],[80,365,25,15,'plate'],[0,405,48,25,'scale'],[80,405,35,16,'horn']
+    ]
+    [false,true].each { rage ->
+        def texture=new java.awt.image.BufferedImage(512,512,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for(int y=0;y<512;y++) for(int x=0;x<512;x++) texture.setRGB(x,y,rgb(37,25,48))
+        regions.each { region ->
+            int x0=region[0],y0=region[1],w=region[2],h=region[3]
+            String kind=region[4]
+            for(int y=0;y<h;y++) for(int x=0;x<w;x++){
+                int grain=((x*13+y*7+x*y*3)%9)-4
+                int edge=((y%6==0||(x+((y.intdiv(6)%2)*3))%9==0)?-8:0)
+                int v=grain+edge, color
+                if(kind=='membrane'){
+                    int rib=Math.abs((x+y*2)%17-8)
+                    int glow=rib<2?24:0
+                    color=rage?rgb(140+v+glow,45+v,83+v+glow):rgb(82+v+glow,46+v,119+v+glow)
+                }else if(kind=='horn') {
+                    color=rgb(177+grain+(y%4==0?20:0),148+grain,114+grain)
+                }else if(kind=='eye'){
+                    color=rage?rgb(255,66,85):rgb(242,133,255)
+                }else if(kind=='belly'){
+                    color=rgb(83+v,64+v,100+v)
+                }else if(kind=='plate'){
+                    boolean glint=(x+y*2)%19==0
+                    color=glint?(rage?rgb(235,77,83):rgb(158,90,201)):rgb(64+v,48+v,84+v)
+                }else{
+                    color=rgb(44+v,31+v,58+v)
+                }
+                texture.setRGB(x+x0,y+y0,color)
+            }
+        }
+        save(rage?'entity/dragon_father_rage':'entity/dragon_father',texture)
     }
-    save('entity/dragon_father',texture)
     ['dragon_sigil','ancient_dragon_heart'].each { name ->
         def image=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
         for(int y=0;y<16;y++) for(int x=0;x<16;x++){

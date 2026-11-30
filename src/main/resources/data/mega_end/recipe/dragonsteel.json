@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AC",
+    "IH"
+  ],
+  "key": {
+    "A": {
+      "item": "mega_end:azure_shard"
+    },
+    "C": {
+      "item": "mega_end:crimson_shard"
+    },
+    "I": {
+      "item": "mega_end:enderite_ingot"
+    },
+    "H": {
+      "item": "mega_end:forgotten_fragment"
+    }
+  },
+  "result": {
+    "id": "mega_end:dragonsteel",
+    "count": 1
+  }
+}

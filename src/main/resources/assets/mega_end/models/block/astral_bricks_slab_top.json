@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mega_end:block/astral_bricks",
+    "top": "mega_end:block/astral_bricks",
+    "side": "mega_end:block/astral_bricks"
+  }
+}

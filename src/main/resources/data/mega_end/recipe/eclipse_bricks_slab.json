@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "mega_end:eclipse_bricks"
+    }
+  },
+  "result": {
+    "id": "mega_end:eclipse_bricks_slab",
+    "count": 6
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    " D ",
+    " H "
+  ],
+  "key": {
+    "D": {
+      "item": "mega_end:dragonsteel"
+    },
+    "H": {
+      "item": "mega_end:ancient_dragon_heart"
+    }
+  },
+  "result": {
+    "id": "mega_end:dragonsteel_sword",
+    "count": 1
+  }
+}

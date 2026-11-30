@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "mega_end:astral_bricks"
+  },
+  "result": {
+    "id": "mega_end:astral_bricks_wall",
+    "count": 1
+  }
+}

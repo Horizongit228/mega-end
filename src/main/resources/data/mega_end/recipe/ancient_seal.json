@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "S#S",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "mega_end:forgotten_fragment"
+    },
+    "#": {
+      "item": "mega_end:astral_tiles"
+    }
+  },
+  "result": {
+    "id": "mega_end:ancient_seal",
+    "count": 1
+  }
+}

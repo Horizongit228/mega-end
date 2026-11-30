@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "mega_end:chorus_forest",
-    "mega_end:end_forest"
+    "mega_end:end_forest",
+    "mega_end:astral_fields",
+    "mega_end:eclipse_wastes"
   ]
 }

@@ -18,7 +18,7 @@ public final class EnderiteEquipment {
     private EnderiteEquipment() {}
     public static final Item INGOT = new Item(new Item.Settings().fireproof());
 
-    private static final ToolMaterial MATERIAL = new ToolMaterial() {
+    static final ToolMaterial MATERIAL = new ToolMaterial() {
         public int getDurability() { return 2750; }
         public float getMiningSpeedMultiplier() { return 10.5f; }
         public float getAttackDamage() { return 5.0f; }

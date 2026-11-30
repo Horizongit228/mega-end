@@ -1,7 +1,7 @@
 plugins {
     id 'fabric-loom' version '1.7.4'
 }
-version = '0.7.0'
+version = '0.8.0'
 group = 'io.github.horizongit228'
 base { archivesName = 'mega-end' }
 repositories {
@@ -31,6 +31,7 @@ tasks.register('generateTextures') {
     inputs.file('gradle/end-stone.gradle')
     inputs.file('gradle/end-fluids.gradle')
     inputs.file('gradle/dragon-boss.gradle')
+    inputs.file('gradle/secret-content.gradle')
     outputs.dir(textureDir)
     doLast {
         def root = textureDir.get().asFile
@@ -107,6 +108,7 @@ tasks.register('generateTextures') {
             project.ext.generateEndStone(root, vanilla)
             project.ext.generateEndFluids(root, vanilla)
             project.ext.generateDragonBoss(root)
+            project.ext.generateSecretContent(root)
         } finally {
             vanilla.close()
         }
@@ -123,3 +125,5 @@ apply from: 'gradle/end-stone.gradle'
 apply from: 'gradle/end-fluids.gradle'
 
 apply from: 'gradle/dragon-boss.gradle'
+
+apply from: 'gradle/secret-content.gradle'

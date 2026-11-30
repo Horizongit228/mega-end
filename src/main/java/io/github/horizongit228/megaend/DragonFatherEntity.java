@@ -86,6 +86,8 @@ public final class DragonFatherEntity extends FlyingEntity {
             float yaw=(float)(MathHelper.atan2(motion.z,motion.x)*180/Math.PI)-90;
             setYaw(yaw); bodyYaw=yaw; headYaw=yaw;
         }
+        if (age % 7 == 0) world.spawnParticles(enraged ? ParticleTypes.DRAGON_BREATH : ParticleTypes.REVERSE_PORTAL,
+                getX(),getY()+1.3,getZ(),enraged?12:5,1.8,0.6,1.8,0.015);
         if (target == null) return;
         int interval = enraged ? 48 : 80;
         if (attackClock % interval == interval-12) {

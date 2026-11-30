@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mega_end:end_forest",
+    "minecraft:end_highlands",
+    "mega_end:astral_fields",
+    "mega_end:eclipse_wastes"
+  ]
+}

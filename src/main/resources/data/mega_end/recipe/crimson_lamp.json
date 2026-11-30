@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "S#S",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "mega_end:crimson_shard"
+    },
+    "#": {
+      "item": "minecraft:glowstone"
+    }
+  },
+  "result": {
+    "id": "mega_end:crimson_lamp",
+    "count": 1
+  }
+}

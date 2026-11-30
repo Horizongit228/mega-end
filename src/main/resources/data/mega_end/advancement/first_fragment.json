@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "mega_end:forgotten_fragment"
+    },
+    "title": {
+      "translate": "advancement.mega_end.first_fragment"
+    },
+    "description": {
+      "text": ""
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true,
+    "background": "minecraft:textures/block/end_stone.png"
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mega_end:forgotten_fragment"
+          }
+        ]
+      }
+    }
+  }
+}

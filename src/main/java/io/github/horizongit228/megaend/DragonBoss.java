@@ -15,7 +15,7 @@ public final class DragonBoss {
     public static void register() {
         FATHER = Registry.register(Registries.ENTITY_TYPE, id("dragon_father"),
             EntityType.Builder.create(DragonFatherEntity::new, SpawnGroup.MONSTER)
-                .dimensions(4.5f, 3.0f).maxTrackingRange(12).trackingTickInterval(2).makeFireImmune()
+                .dimensions(5.2f, 3.8f).maxTrackingRange(12).trackingTickInterval(2).makeFireImmune()
                 .build("mega_end:dragon_father"));
         FabricDefaultAttributeRegistry.register(FATHER, DragonFatherEntity.createAttributes());
         SIGIL = Registry.register(Registries.ITEM, id("dragon_sigil"), new DragonSigilItem(new Item.Settings().maxCount(1)));

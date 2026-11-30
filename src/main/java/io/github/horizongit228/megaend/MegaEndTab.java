@@ -23,6 +23,7 @@ public final class MegaEndTab {
                         "end_stick", "end_ladder", "end_ether_bucket", "void_fluid_bucket", "dragon_sigil", "ancient_dragon_heart"
                     }) entries.add(Registries.ITEM.get(Identifier.of("mega_end", name)));
                     EndStoneBuilding.ITEMS.forEach(entries::add);
+                    SecretContent.ITEMS.forEach(entries::add);
                 }).build());
     }
 }

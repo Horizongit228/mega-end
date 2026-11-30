@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "mega_end:astral_bricks"
+    }
+  },
+  "result": {
+    "id": "mega_end:astral_bricks_slab",
+    "count": 6
+  }
+}

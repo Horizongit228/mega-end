@@ -3,6 +3,8 @@
   "values": [
     "mega_end:end_stone_wall",
     "mega_end:polished_end_stone_wall",
-    "mega_end:end_stone_tiles_wall"
+    "mega_end:end_stone_tiles_wall",
+    "mega_end:astral_bricks_wall",
+    "mega_end:eclipse_bricks_wall"
   ]
 }

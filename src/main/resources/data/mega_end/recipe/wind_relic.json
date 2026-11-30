@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "DHD",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:phantom_membrane"
+    },
+    "D": {
+      "item": "mega_end:dragonsteel"
+    },
+    "H": {
+      "item": "mega_end:ancient_dragon_heart"
+    }
+  },
+  "result": {
+    "id": "mega_end:wind_relic",
+    "count": 1
+  }
+}
